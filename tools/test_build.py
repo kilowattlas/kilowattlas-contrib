@@ -197,6 +197,13 @@ class StepsTest(unittest.TestCase):
             self.steps("municipal_capacity: energinet\nsources:\n  municipal_capacity:\n"
                        "    name: Energinet\n    url: https://example.org\n    licence: null\n")
 
+    def test_the_publisher_of_capacity_per_municipality_goes_to_the_frontend(self):
+        root = registry({"no.yaml": full("NO", "municipal_capacity: energinet\nsources:\n  municipal_capacity:\n"
+                                         "    name: Energinet\n    url: https://example.org\n    licence: CC BY 4.0\n")})
+        head, countries = reg.load(root)
+        self.assertEqual(reg.build_frontend(head, countries)["municipalCapacity"],
+                         {"NO": {"name": "Energinet", "url": "https://example.org", "licence": "CC BY 4.0"}})
+
     def test_capacity_per_municipality_stays_out_of_the_json(self):
         root = registry({"no.yaml": full("NO", "municipal_capacity: energinet\nsources:\n  municipal_capacity:\n"
                                          "    name: Energinet\n    url: https://example.org\n    licence: CC BY 4.0\n")})

@@ -22,7 +22,9 @@ comes first in the frontend JSON. `view` and a zone's `city` go to the
 frontend JSON only, and so do every country's `contributors`, whom the
 interface names where it shows the country; `sources`, `plant_measurements`
 and `municipal_capacity` (the name of the country's fetcher of capacity per
-municipality, in sources/municipal_capacity.go) are the registry's own.
+municipality, in sources/municipal_capacity.go) are the registry's own, but
+for the publisher of the capacity per municipality (`sources.municipal_capacity`),
+which goes to the frontend JSON to be credited.
 """
 
 import argparse
@@ -175,7 +177,11 @@ def build_frontend(head, countries):
     # Every country's contributors, those drawn on the map only as well: the
     # interface names them wherever it shows a country.
     credit = {code: countries[code]["contributors"] for code in sorted(countries) if countries[code].get("contributors")}
-    return {"_doc": WRITTEN, "home": home, "countries": out, "contributors": credit}
+    # Who publishes each country's capacity per municipality: the interface
+    # credits the publisher where it shows the figures, as the licences ask.
+    municipal = {code: ordered(countries[code]["sources"]["municipal_capacity"], ["name", "url", "licence"])
+                 for code in sorted(countries) if countries[code].get("municipal_capacity")}
+    return {"_doc": WRITTEN, "home": home, "countries": out, "contributors": credit, "municipalCapacity": municipal}
 
 
 def render_json(data):

@@ -136,7 +136,8 @@ To add a country:
    `sources/municipal_capacity.go`, under the country's code.
 4. In the country file, set `municipal_capacity` to the fetcher's name and
    add `sources.municipal_capacity` with name, URL and licence. All three
-   are required.
+   are required. kilowattlas.com shows the name as the source of the
+   figures, with a link to the URL.
 5. Follow the fetcher rules above, and run both sets of checks.
 
 A dataset that is a file to download (CSV, Excel) and has no API works the
