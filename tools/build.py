@@ -20,7 +20,9 @@ country has a file like the others and production of its own; it is left out
 of the countries JSON, whose readers have its data in tables of their own, and
 comes first in the frontend JSON. `view` and a zone's `city` go to the
 frontend JSON only, and so do every country's `contributors`, whom the
-interface names where it shows the country; `sources` and `plant_measurements` are the registry's own.
+interface names where it shows the country; `sources`, `plant_measurements`
+and `municipal_capacity` (the name of the country's fetcher of capacity per
+municipality, in sources/municipal_capacity.go) are the registry's own.
 """
 
 import argparse
@@ -41,7 +43,7 @@ MAP_ONLY_KEYS = ["code", "zones", "municipality_level"]
 ZONE_KEYS = ["code", "eic", "sync_area", "counties"]
 ZONE_FRONTEND_ONLY = {"city"}
 FRONTEND_ONLY = {"view"}
-REGISTRY_ONLY = {"sources", "plant_measurements"}
+REGISTRY_ONLY = {"sources", "plant_measurements", "municipal_capacity"}
 # Goes to the frontend JSON: the interface names the country's contributors.
 CREDIT = {"contributors"}
 # A GitHub user name. The interface makes a link of it, so nothing else gets through.
@@ -114,6 +116,14 @@ def check(c, path, home):
         raise RegistryError(f"{name}: contributors is a list of GitHub user names, without @")
     if len(set(n.lower() for n in names)) != len(names):
         raise RegistryError(f"{name}: a contributor is listed twice")
+    if "municipal_capacity" in c:
+        # The figures are shown again, so their licence is on record before they are fetched.
+        fetcher, source = c["municipal_capacity"], (c.get("sources") or {}).get("municipal_capacity") or {}
+        if not isinstance(fetcher, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", fetcher):
+            raise RegistryError(f"{name}: municipal_capacity is the name of a fetcher in sources/, got {fetcher!r}")
+        for key in ("name", "url", "licence"):
+            if not source.get(key):
+                raise RegistryError(f"{name}: municipal_capacity needs sources.municipal_capacity.{key}")
     for m in c.get("plant_measurements") or []:
         if not m.get("source") or m.get("reuse") not in REUSE:
             raise RegistryError(f"{name}: a plant_measurements entry needs source and reuse ({', '.join(sorted(REUSE))})")
@@ -185,6 +195,7 @@ def steps(c, home=None):
         "realtime": bool(c.get("realtime")),
         "register": "plant_register" in (c.get("sources") or {}),
         "measured": bool(measured(c)),
+        "municipal": bool(c.get("municipal_capacity")),
     }
 
 
@@ -193,17 +204,18 @@ def render_coverage(countries, home=None):
     rows = ["<!-- Written by tools/build.py. Do not edit. -->",
             "# Coverage", "",
             "What each country has. The columns are explained in [README.md](README.md).", "",
-            "| Country | Production per zone | Real time | National plant register | Measured per plant |",
-            "|---|---|---|---|---|"]
-    count = {"production": 0, "realtime": 0, "register": 0, "measured": 0}
+            "| Country | Production per zone | Real time | National plant register | Measured per plant | Capacity per municipality |",
+            "|---|---|---|---|---|---|"]
+    count = {"production": 0, "realtime": 0, "register": 0, "measured": 0, "municipal": 0}
     for code in sorted(countries):
         s = steps(countries[code], home)
         for k in count:
             count[k] += s[k]
-        rows.append(f"| {code} | {mark[s['production']]} | {mark[s['realtime']]} | {mark[s['register']]} | {mark[s['measured']]} |")
+        rows.append(f"| {code} | {mark[s['production']]} | {mark[s['realtime']]} | {mark[s['register']]} | {mark[s['measured']]} | {mark[s['municipal']]} |")
     rows += ["", f"{len(countries)} countries: {count['production']} with production per zone, "
                  f"{count['realtime']} with a real-time source, {count['register']} with a national plant register, "
-                 f"{count['measured']} with measured output per plant."]
+                 f"{count['measured']} with measured output per plant, "
+                 f"{count['municipal']} with capacity per municipality."]
     return "\n".join(rows) + "\n"
 
 

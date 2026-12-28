@@ -14,6 +14,8 @@ electricity.
 - A `null` under `sources` in a country file filled in: name, URL, licence.
 - A national source of real-time output, or of measured output per plant,
   whose licence allows showing it again. With a fetcher if you can.
+- Installed solar capacity per municipality for a country that lacks it
+  (see [Capacity per municipality](#capacity-per-municipality)).
 - A fix when a source changes its format.
 - Corrections.
 
@@ -34,8 +36,9 @@ zones:
     counties: [...]        # optional; the zone without a list has the rest
 
 realtime: null             # name of a fetcher in sources/ (energinet, fingrid)
+municipal_capacity: energinet   # optional: name of the country's fetcher of capacity per municipality
 
-sources:                   # one entry per part: zones, realtime, plant_register, plants
+sources:                   # one entry per part: zones, realtime, municipal_capacity, plant_register, plants
   zones:
     name: "who publishes it"
     url: https://...
@@ -73,6 +76,7 @@ Rules:
 | `esett.go` | eSett Open Data | Nordic production per zone and kind | No |
 | `fingrid.go` | Fingrid open data | Finland in real time | Yes |
 | `energinet.go` | Energinet, Energi Data Service | Denmark in real time | No |
+| `energinet_capacity.go` | Energinet, Energi Data Service | Denmark's solar capacity per municipality | No |
 | `ecb.go` | European Central Bank | Euro reference rates | No |
 | `openmeteo.go` | Open-Meteo | Wind forecast | No |
 
@@ -97,6 +101,46 @@ Rules:
 5. In `sources/`, run `gofmt -l .` (must print nothing) and `go test ./...`.
 6. A new real-time source: set it as the country's `realtime` in the same
    pull request.
+
+## Capacity per municipality
+
+Most solar panels are on roofs, and no open register lists them one by one.
+Many countries publish the total per municipality instead. With it the map
+can show solar where it stands.
+
+Wanted per country: installed solar capacity in MW for every municipality,
+from an official publisher, updated at least once a year.
+
+To add a country:
+
+1. Find the dataset and its licence. The licence must allow showing the
+   figures again, also commercially, with credit at most (CC0, CC BY, a
+   national open-government licence). Not share-alike, not non-commercial.
+   Unsure? Open an issue with the link.
+2. Write `sources/<publisher>_capacity.go` in the shape of
+   `energinet_capacity.go`. It returns one `MunicipalCapacity` per
+   municipality, for the newest period published:
+   - `Municipality`: the country's official municipality code, as text. It
+     must be the `ref` tag of the municipality's boundary in OpenStreetMap,
+     which is how the map finds the area. Say in the pull request how many
+     codes you matched.
+   - `Kind`: `"solar"`.
+   - `MW`: as the publisher counts it. Say in the file's first comment
+     whether it is panel (DC) or inverter (AC) capacity, if the publisher
+     says.
+   - `Units`: number of installations, 0 if not given.
+   - `AsOf`: the day the figures are for.
+   Leave out a row without a figure. Never write 0 for unknown.
+3. Add the fetcher to `MunicipalCapacityFetchers` in
+   `sources/municipal_capacity.go`, under the country's code.
+4. In the country file, set `municipal_capacity` to the fetcher's name and
+   add `sources.municipal_capacity` with name, URL and licence. All three
+   are required.
+5. Follow the fetcher rules above, and run both sets of checks.
+
+A dataset that is a file to download (CSV, Excel) and has no API works the
+same way: the fetcher downloads and reads the file. If it cannot be read with
+Go's standard library, open an issue.
 
 ## Pull requests
 

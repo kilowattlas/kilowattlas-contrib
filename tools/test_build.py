@@ -186,6 +186,23 @@ class StepsTest(unittest.TestCase):
         s = self.steps("realtime: fingrid\nsources:\n  plant_register:\n    name: NVE\n")
         self.assertTrue(s["realtime"] and s["register"] and s["production"])
 
+    def test_capacity_per_municipality(self):
+        s = self.steps("municipal_capacity: energinet\nsources:\n  municipal_capacity:\n"
+                       "    name: Energinet\n    url: https://example.org\n    licence: CC BY 4.0\n")
+        self.assertTrue(s["municipal"])
+        self.assertFalse(self.steps("")["municipal"])
+
+    def test_capacity_per_municipality_without_a_licence_is_refused(self):
+        with self.assertRaises(reg.RegistryError):
+            self.steps("municipal_capacity: energinet\nsources:\n  municipal_capacity:\n"
+                       "    name: Energinet\n    url: https://example.org\n    licence: null\n")
+
+    def test_capacity_per_municipality_stays_out_of_the_json(self):
+        root = registry({"no.yaml": full("NO", "municipal_capacity: energinet\nsources:\n  municipal_capacity:\n"
+                                         "    name: Energinet\n    url: https://example.org\n    licence: CC BY 4.0\n")})
+        head, countries = reg.load(root)
+        self.assertNotIn("municipal_capacity", reg.build(head, countries)["countries"][0])
+
 
 if __name__ == "__main__":
     unittest.main()

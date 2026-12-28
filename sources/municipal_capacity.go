@@ -1,0 +1,43 @@
+package sources
+
+import "time"
+
+// Installed capacity per municipality, from a country's own public
+// statistics. It is how the map knows of the many small installations (solar
+// on roofs above all) that no open register lists one by one.
+//
+// One fetcher per country. To add a country: write a file like
+// energinet_capacity.go, add it to MunicipalCapacityFetchers below, and name
+// it as `municipal_capacity` in the country's file (README.md says how).
+
+// MunicipalCapacity is the capacity of one kind of source in one municipality.
+type MunicipalCapacity struct {
+	// Country is the two-letter code of the country file.
+	Country string
+	// Municipality is the country's official code of the municipality, as
+	// the publisher writes it (Denmark: "101" for Copenhagen). It is the
+	// `ref` of the municipality's boundary in OpenStreetMap.
+	Municipality string
+	// Kind is the kind of source: "solar".
+	Kind string
+	// MW is the installed capacity, as the publisher counts it.
+	MW float64
+	// Units is the number of installations, or 0 if the publisher gives none.
+	Units int
+	// AsOf is the day the figures are for (UTC midnight).
+	AsOf time.Time
+}
+
+// MunicipalCapacityFetcher asks one publisher.
+type MunicipalCapacityFetcher struct {
+	// Name is the fetcher's name, the country file's `municipal_capacity`.
+	Name string
+	// Fetch gives the newest published figures, every municipality at once.
+	// Ask at most once a day.
+	Fetch func() ([]MunicipalCapacity, error)
+}
+
+// MunicipalCapacityFetchers are the countries that have one, by country code.
+var MunicipalCapacityFetchers = map[string]MunicipalCapacityFetcher{
+	"DK": {Name: "energinet", Fetch: func() ([]MunicipalCapacity, error) { return NewEnerginetCapacityClient().Fetch() }},
+}

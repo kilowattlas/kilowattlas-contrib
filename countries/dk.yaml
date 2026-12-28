@@ -21,6 +21,7 @@ unit_data:
   outage_zones: [DK1, DK2]
 
 realtime: energinet
+municipal_capacity: energinet
 
 osm:
   county_level: 4
@@ -38,6 +39,10 @@ sources:
   realtime:
     name: "Energinet, Energi Data Service"
     url: https://api.energidataservice.dk
+    licence: "CC BY 4.0"
+  municipal_capacity:
+    name: "Energinet, Energi Data Service: Capacity per Municipality"
+    url: https://www.energidataservice.dk/tso-electricity/CapacityPerMunicipality
     licence: "CC BY 4.0"
   plant_register:
     name: "Energistyrelsen, stamdataregister for vindkraftanlæg (wind)"
