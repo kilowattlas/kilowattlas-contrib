@@ -1,0 +1,43 @@
+code: "SE"
+name: Sweden
+name_sv: Sverige
+time_zone: Europe/Stockholm
+view: [[11.0, 55.3], [24.2, 69.1]]
+
+zones:
+  - code: SE1
+    eic: "10Y1001A1001A44P"
+    sync_area: nordic
+    city: Luleå
+  - code: SE2
+    eic: "10Y1001A1001A45N"
+    sync_area: nordic
+    city: Sundsvall
+  - code: SE3
+    eic: "10Y1001A1001A46L"
+    sync_area: nordic
+    city: Stockholm
+  - code: SE4
+    eic: "10Y1001A1001A47J"
+    sync_area: nordic
+    city: Malmö
+
+sources:
+  zones:
+    name: "ENTSO-E, list of EIC area codes"
+    url: null
+    licence: null
+  plants:
+    name: null
+    url: null
+    licence: null
+
+plant_measurements:
+  - source: "ENTSO-E Transparency Platform, actual generation per generation unit (A73)"
+    url: https://transparency.entsoe.eu
+    covers: "generation units of 100 MW or more"
+    licence: "ENTSO-E terms of use; not on the list of data free to re-use"
+    reuse: owner_consent
+    consent: null
+
+contributors: [smilingsweetswede]

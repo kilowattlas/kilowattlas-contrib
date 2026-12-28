@@ -1,0 +1,21 @@
+code: "GB"
+
+zones:
+  - code: GB
+  - code: IE_SEM
+    counties:
+      - "Northern Ireland / Tuaisceart Éireann"
+
+sources:
+  zones:
+    name: null
+    url: null
+    licence: null
+  plants:
+    name: "OpenStreetMap contributors"
+    url: https://www.openstreetmap.org/copyright
+    licence: "ODbL 1.0"
+
+plant_measurements: []
+
+contributors: [smilingsweetswede]

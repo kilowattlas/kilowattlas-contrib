@@ -1,0 +1,51 @@
+code: "IT"
+
+zones:
+  - code: IT_NORD
+    counties:
+      - "Valle d'Aosta / Vallée d'Aoste"
+      - "Piemonte"
+      - "Liguria"
+      - "Lombardia"
+      - "Trentino-Alto Adige/Südtirol"
+      - "Veneto"
+      - "Friuli-Venezia Giulia"
+      - "Emilia-Romagna"
+  - code: IT_CNOR
+    counties:
+      - "Toscana"
+      - "Marche"
+  - code: IT_CSUD
+    counties:
+      - "Umbria"
+      - "Lazio"
+      - "Abruzzo"
+      - "Campania"
+  - code: IT_SUD
+    counties:
+      - "Molise"
+      - "Puglia"
+      - "Basilicata"
+  - code: IT_CALA
+    counties:
+      - "Calabria"
+  - code: IT_SICI
+    counties:
+      - "Sicilia"
+  - code: IT_SARD
+    counties:
+      - "Sardigna/Sardegna"
+
+sources:
+  zones:
+    name: null
+    url: null
+    licence: null
+  plants:
+    name: "OpenStreetMap contributors"
+    url: https://www.openstreetmap.org/copyright
+    licence: "ODbL 1.0"
+
+plant_measurements: []
+
+contributors: [smilingsweetswede]

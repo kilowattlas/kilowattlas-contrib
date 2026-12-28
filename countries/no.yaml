@@ -1,0 +1,58 @@
+code: "NO"
+name: Norway
+name_sv: Norge
+time_zone: Europe/Oslo
+files: nordic_
+view: [[4.6, 57.9], [31.1, 71.2]]
+
+zones:
+  - code: NO1
+    eic: "10YNO-1--------2"
+    sync_area: nordic
+    city: Oslo
+  - code: NO2
+    eic: "10YNO-2--------T"
+    sync_area: nordic
+    city: Kristiansand
+  - code: NO3
+    eic: "10YNO-3--------J"
+    sync_area: nordic
+    city: Trondheim
+  - code: NO4
+    eic: "10YNO-4--------9"
+    sync_area: nordic
+    city: Tromsø
+  - code: NO5
+    eic: "10Y1001A1001A48H"
+    sync_area: nordic
+    city: Bergen
+
+unit_data:
+  generation_domain: "10YNO-0--------C"
+  outage_zones: [NO1, NO2, NO3, NO4, NO5]
+
+realtime: null
+
+sources:
+  zones:
+    name: "ENTSO-E, list of EIC area codes"
+    url: null
+    licence: null
+  plant_register:
+    name: "NVE (hydro and wind)"
+    url: https://api.nve.no/doc/
+    licence: "NLOD"
+  plants:
+    name: "OpenStreetMap contributors"
+    url: https://www.openstreetmap.org/copyright
+    licence: "ODbL 1.0"
+
+plant_measurements:
+  - source: "ENTSO-E Transparency Platform, actual generation per generation unit (A73)"
+    url: https://transparency.entsoe.eu
+    covers: "generation units of 100 MW or more"
+    licence: "ENTSO-E terms of use; not on the list of data free to re-use"
+    reuse: owner_consent
+    consent: null
+
+contributors: [smilingsweetswede]

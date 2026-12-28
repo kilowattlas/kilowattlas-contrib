@@ -1,0 +1,19 @@
+code: "SK"
+municipality_level: 9
+
+zones:
+  - code: SK
+
+sources:
+  zones:
+    name: null
+    url: null
+    licence: null
+  plants:
+    name: "OpenStreetMap contributors"
+    url: https://www.openstreetmap.org/copyright
+    licence: "ODbL 1.0"
+
+plant_measurements: []
+
+contributors: [smilingsweetswede]

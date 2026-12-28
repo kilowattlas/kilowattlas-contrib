@@ -1,0 +1,5 @@
+home: "SE"
+
+# The order of the countries in data/countries.json. A country not listed
+# here comes after these, by code.
+order: ["NO", "FI", "DK", "EE", "LV", "LT"]

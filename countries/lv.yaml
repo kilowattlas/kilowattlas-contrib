@@ -1,0 +1,39 @@
+code: "LV"
+name: Latvia
+name_sv: Lettland
+time_zone: Europe/Riga
+files: countries/lv/
+view: [[20.9, 55.6], [28.3, 58.1]]
+
+zones:
+  - code: LV
+    eic: "10YLV-1001A00074"
+    sync_area: continental
+
+unit_data:
+  generation_domain: "10YLV-1001A00074"
+  outage_zones: [LV]
+
+osm:
+  county_level: 5
+  municipality_level: 8
+
+sources:
+  zones:
+    name: "ENTSO-E, list of EIC area codes"
+    url: null
+    licence: null
+  plants:
+    name: "OpenStreetMap contributors"
+    url: https://www.openstreetmap.org/copyright
+    licence: "ODbL 1.0"
+
+plant_measurements:
+  - source: "ENTSO-E Transparency Platform, actual generation per generation unit (A73)"
+    url: https://transparency.entsoe.eu
+    covers: "generation units of 100 MW or more"
+    licence: "ENTSO-E terms of use; not on the list of data free to re-use"
+    reuse: owner_consent
+    consent: null
+
+contributors: [smilingsweetswede]

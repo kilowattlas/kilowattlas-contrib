@@ -1,0 +1,187 @@
+"""python -m unittest tools/test_build.py"""
+import os
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import build as reg
+
+
+def registry(files, home="SE", order=()):
+    """A registry folder with the given country files (name -> text)."""
+    root = tempfile.mkdtemp()
+    os.makedirs(os.path.join(root, "countries"))
+    with open(os.path.join(root, "registry.yaml"), "w", encoding="utf-8") as fh:
+        fh.write(f'home: "{home}"\norder: [{", ".join(chr(34) + c + chr(34) for c in order)}]\n')
+    for name, text in {"se.yaml": HOME, **files}.items():
+        with open(os.path.join(root, "countries", name), "w", encoding="utf-8") as fh:
+            fh.write(text)
+    return root
+
+
+HOME = """code: "SE"
+name: Sweden
+time_zone: Europe/Stockholm
+view: [[11.0, 55.3], [24.2, 69.1]]
+zones:
+  - code: SE1
+    eic: "10Y"
+    sync_area: nordic
+    city: Luleå
+  - code: SE2
+    eic: "10Y"
+    sync_area: nordic
+"""
+
+FULL = """code: "{code}"
+name: Country {code}
+time_zone: Europe/Oslo
+files: countries/{lower}/
+view: [[4.6, 57.9], [31.1, 71.2]]
+zones:
+  - code: {code}1
+    eic: "10Y"
+    sync_area: nordic
+unit_data:
+  generation_domain: "10Y"
+  outage_zones: [{code}1]
+{extra}"""
+
+
+def full(code, extra=""):
+    return FULL.format(code=code, lower=code.lower(), extra=extra)
+
+
+class CommittedFilesTest(unittest.TestCase):
+    def test_the_coverage_table_is_what_the_registry_gives(self):
+        for path, text in reg.outputs().items():
+            with open(path, encoding="utf-8") as fh:
+                self.assertEqual(fh.read(), text, f"{path} is stale: run tools/build.py")
+
+    def test_norway_is_a_country_and_not_false(self):
+        _, countries = reg.load()
+        self.assertIn("NO", countries)
+        self.assertEqual(countries["NO"]["zones"][0]["code"], "NO1")
+
+
+class BuildTest(unittest.TestCase):
+    def test_a_country_with_files_has_production_and_one_without_is_map_only(self):
+        root = registry({"no.yaml": full("NO"), "de.yaml": 'code: "DE"\nzones:\n  - code: DE_LU\nmunicipality_level: 7\n'})
+        data = reg.build(*reg.load(root))
+        self.assertEqual([c["code"] for c in data["countries"]], ["NO"])
+        self.assertEqual(data["map_only"], [{"code": "DE", "zones": [{"code": "DE_LU"}], "municipality_level": 7}])
+
+    def test_the_listed_order_comes_first_and_the_rest_by_code(self):
+        root = registry({n.lower() + ".yaml": full(n) for n in ("DK", "FI", "NO", "EE")}, order=("NO", "FI"))
+        data = reg.build(*reg.load(root))
+        self.assertEqual([c["code"] for c in data["countries"]], ["NO", "FI", "DK", "EE"])
+
+    def test_the_registrys_own_keys_stay_out_of_the_json(self):
+        extra = 'sources:\n  plants:\n    name: OSM\nplant_measurements: []\n'
+        data = reg.build(*reg.load(registry({"no.yaml": full("NO", extra)})))
+        self.assertNotIn("sources", data["countries"][0])
+        self.assertNotIn("plant_measurements", data["countries"][0])
+
+    def test_the_home_country_is_left_out_of_the_json_and_comes_first_for_the_frontend(self):
+        head, countries = reg.load(registry({"no.yaml": full("NO"), "de.yaml": 'code: "DE"\nzones: []\n'}))
+        data = reg.build(head, countries)
+        self.assertEqual([c["code"] for c in data["countries"] + data["map_only"]], ["NO", "DE"])
+        front = reg.build_frontend(head, countries)
+        self.assertEqual(front["home"], "SE")
+        self.assertEqual([c["code"] for c in front["countries"]], ["SE", "NO"])
+        self.assertEqual(front["countries"][0]["zones"], [
+            {"code": "SE1", "syncArea": "nordic", "city": "Luleå"}, {"code": "SE2", "syncArea": "nordic"}])
+        self.assertEqual(front["countries"][1]["view"], [[4.6, 57.9], [31.1, 71.2]])
+
+    def test_view_and_city_stay_out_of_the_backends_json(self):
+        text = full("NO").replace("    sync_area: nordic\n", "    sync_area: nordic\n    city: Oslo\n")
+        country = reg.build(*reg.load(registry({"no.yaml": text})))["countries"][0]
+        self.assertNotIn("view", country)
+        self.assertNotIn("city", country["zones"][0])
+
+    def test_contributors_go_to_the_frontend_and_not_to_the_backend(self):
+        head, countries = reg.load(registry({"no.yaml": full("NO", "contributors: [ada-l, Grace1]\n")}))
+        front = reg.build_frontend(head, countries)["countries"]
+        self.assertNotIn("contributors", front[0])
+        self.assertEqual(front[1]["contributors"], ["ada-l", "Grace1"])
+        self.assertNotIn("contributors", reg.build(head, countries)["countries"][0])
+
+    def test_a_contributor_that_is_not_a_github_user_name_is_refused(self):
+        for bad in ['"@ada"', '"ada l"', '"a/b"', '"-ada"', '"ada--l"', '"<b>"', '"ada", "ADA"', "7"]:
+            with self.assertRaises(reg.RegistryError, msg=bad):
+                reg.load(registry({"no.yaml": full("NO", f"contributors: [{bad}]\n")}))
+        with self.assertRaises(reg.RegistryError):
+            reg.load(registry({"no.yaml": full("NO", "contributors: ada\n")}))
+
+    def test_a_registry_without_the_home_country_is_refused(self):
+        root = registry({})
+        os.remove(os.path.join(root, "countries", "se.yaml"))
+        with self.assertRaises(reg.RegistryError):
+            reg.load(root)
+
+    def test_a_country_with_production_needs_a_view(self):
+        text = full("NO").replace("view: [[4.6, 57.9], [31.1, 71.2]]\n", "")
+        with self.assertRaises(reg.RegistryError):
+            reg.load(registry({"no.yaml": text}))
+
+    def test_a_view_with_north_and_south_swapped_is_refused(self):
+        text = full("NO").replace("[[4.6, 57.9], [31.1, 71.2]]", "[[4.6, 71.2], [31.1, 57.9]]")
+        with self.assertRaises(reg.RegistryError):
+            reg.load(registry({"no.yaml": text}))
+
+    def test_a_bare_no_is_refused(self):
+        with self.assertRaises(reg.RegistryError):
+            reg.load(registry({"no.yaml": "code: NO\nzones: []\n"}))
+
+    def test_a_file_named_after_another_country_is_refused(self):
+        with self.assertRaises(reg.RegistryError):
+            reg.load(registry({"fi.yaml": full("NO")}))
+
+    def test_a_misspelt_key_is_refused(self):
+        with self.assertRaises(reg.RegistryError):
+            reg.load(registry({"no.yaml": full("NO", "realtme: fingrid\n")}))
+
+    def test_a_country_with_files_needs_an_eic_on_every_zone(self):
+        text = full("NO").replace('    eic: "10Y"\n', "")
+        with self.assertRaises(reg.RegistryError):
+            reg.load(registry({"no.yaml": text}))
+
+
+MEASURED = """plant_measurements:
+  - source: a dataset
+    reuse: {reuse}
+    consent: {consent}
+"""
+
+
+class StepsTest(unittest.TestCase):
+    def steps(self, extra):
+        _, countries = reg.load(registry({"no.yaml": full("NO", extra)}))
+        return reg.steps(countries["NO"], "SE")
+
+    def test_measurements_free_to_reuse_count(self):
+        self.assertTrue(self.steps(MEASURED.format(reuse="free", consent="null"))["measured"])
+
+    def test_measurements_that_need_consent_do_not_count_without_it(self):
+        self.assertFalse(self.steps(MEASURED.format(reuse="owner_consent", consent="null"))["measured"])
+
+    def test_measurements_with_the_owners_consent_count(self):
+        s = self.steps(MEASURED.format(reuse="owner_consent", consent='"letter of 2027-01-10"'))
+        self.assertTrue(s["measured"])
+
+    def test_no_measurements(self):
+        self.assertFalse(self.steps("plant_measurements: []\n")["measured"])
+
+    def test_an_entry_without_reuse_is_refused(self):
+        with self.assertRaises(reg.RegistryError):
+            self.steps("plant_measurements:\n  - source: a dataset\n")
+
+    def test_realtime_and_register(self):
+        s = self.steps("realtime: fingrid\nsources:\n  plant_register:\n    name: NVE\n")
+        self.assertTrue(s["realtime"] and s["register"] and s["production"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,13 @@
+Kilowattlas contrib
+Copyright 2026 Kilowattlas
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The licence covers the files in this repository and nothing else. As its
+section 6 says, it gives no right to the name Kilowattlas or to its logo.
+Nor does it give any right to the design of the Kilowattlas website and
+apps, which belongs to Kilowattlas and is protected.
+
+Facts and data taken from other publishers keep their publishers' terms.
+Each country file names them under `sources`, and each fetcher names its
+publisher in its first comment.
