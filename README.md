@@ -106,8 +106,9 @@ you know.
 ## Credit
 
 Add your GitHub user name to `contributors` in the country file you change.
-After the next release, the country's page on kilowattlas.com names you with
-a link to your profile. Only countries with production per zone have a page.
+After the next release, kilowattlas.com names you with a link to your
+profile where it shows that country: in the map's panel and on the country's
+page.
 
 ## Licence
 

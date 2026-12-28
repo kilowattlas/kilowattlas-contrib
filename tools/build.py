@@ -19,8 +19,8 @@ A country with `files` is one with production on the map (the JSON's
 country has a file like the others and production of its own; it is left out
 of the countries JSON, whose readers have its data in tables of their own, and
 comes first in the frontend JSON. `view` and a zone's `city` go to the
-frontend JSON only, and so do `contributors`, whom the interface names on the
-country's page; `sources` and `plant_measurements` are the registry's own.
+frontend JSON only, and so do every country's `contributors`, whom the
+interface names where it shows the country; `sources` and `plant_measurements` are the registry's own.
 """
 
 import argparse
@@ -161,11 +161,11 @@ def build_frontend(head, countries):
             if z.get("city"):
                 zone["city"] = z["city"]
             zs.append(zone)
-        country = {"code": code, "name": c["name"], "timeZone": c["time_zone"], "view": c["view"], "zones": zs}
-        if c.get("contributors"):
-            country["contributors"] = c["contributors"]
-        out.append(country)
-    return {"_doc": WRITTEN, "home": home, "countries": out}
+        out.append({"code": code, "name": c["name"], "timeZone": c["time_zone"], "view": c["view"], "zones": zs})
+    # Every country's contributors, those drawn on the map only as well: the
+    # interface names them wherever it shows a country.
+    credit = {code: countries[code]["contributors"] for code in sorted(countries) if countries[code].get("contributors")}
+    return {"_doc": WRITTEN, "home": home, "countries": out, "contributors": credit}
 
 
 def render_json(data):

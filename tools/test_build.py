@@ -102,11 +102,15 @@ class BuildTest(unittest.TestCase):
         self.assertNotIn("city", country["zones"][0])
 
     def test_contributors_go_to_the_frontend_and_not_to_the_backend(self):
-        head, countries = reg.load(registry({"no.yaml": full("NO", "contributors: [ada-l, Grace1]\n")}))
-        front = reg.build_frontend(head, countries)["countries"]
-        self.assertNotIn("contributors", front[0])
-        self.assertEqual(front[1]["contributors"], ["ada-l", "Grace1"])
-        self.assertNotIn("contributors", reg.build(head, countries)["countries"][0])
+        head, countries = reg.load(registry({
+            "no.yaml": full("NO", "contributors: [ada-l, Grace1]\n"),
+            "de.yaml": 'code: "DE"\nzones: []\ncontributors: [linus]\n'}))
+        front = reg.build_frontend(head, countries)
+        # Every country with contributors, a country drawn on the map only as well; none for one without.
+        self.assertEqual(front["contributors"], {"DE": ["linus"], "NO": ["ada-l", "Grace1"]})
+        data = reg.build(head, countries)
+        self.assertNotIn("contributors", data["countries"][0])
+        self.assertNotIn("contributors", data["map_only"][0])
 
     def test_a_contributor_that_is_not_a_github_user_name_is_refused(self):
         for bad in ['"@ada"', '"ada l"', '"a/b"', '"-ada"', '"ada--l"', '"<b>"', '"ada", "ADA"', "7"]:
