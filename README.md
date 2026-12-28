@@ -76,6 +76,7 @@ Rules:
 | `esett.go` | eSett Open Data | Nordic production per zone and kind | No |
 | `fingrid.go` | Fingrid open data | Finland in real time | Yes |
 | `energinet.go` | Energinet, Energi Data Service | Denmark in real time | No |
+| `energinet_fuels.go` | Energinet, Energi Data Service | Denmark's thermal generation per fuel, by the hour | No |
 | `energinet_capacity.go` | Energinet, Energi Data Service | Denmark's solar capacity per municipality | No |
 | `ecb.go` | European Central Bank | Euro reference rates | No |
 | `openmeteo.go` | Open-Meteo | Wind forecast | No |
