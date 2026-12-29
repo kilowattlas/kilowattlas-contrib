@@ -9,7 +9,7 @@ What each country has. The same table with each country's next step: [status pag
 | Albania (AL) | 0 | – | – | – | – | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
 | Austria (AT) | 0 | – | – | – | – | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
 | Bosnia and Herzegovina (BA) | 0 | – | – | – | – | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
-| Belgium (BE) | 0 | – | – | – | – | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
+| Belgium (BE) | 1 | – | – | – | yes | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
 | Bulgaria (BG) | 0 | – | – | – | – | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
 | Switzerland (CH) | 0 | – | – | – | – | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
 | Cyprus (CY) | 0 | – | – | – | – | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
@@ -52,4 +52,4 @@ What each country has. The same table with each country's next step: [status pag
 | Vatican City (VA) | 0 | – | – | – | – | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
 | Kosovo (XK) | 0 | – | – | – | – | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
 
-46 countries: 7 with production per zone, 2 with a real-time source, 2 with a national plant register, 0 with measured output per plant, 5 with capacity per municipality.
+46 countries: 7 with production per zone, 2 with a real-time source, 2 with a national plant register, 0 with measured output per plant, 6 with capacity per municipality.

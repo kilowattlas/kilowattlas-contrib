@@ -4,11 +4,17 @@ name: Belgium
 zones:
   - code: BE
 
+municipal_capacity: fluvius
+
 sources:
   zones:
     name: null
     url: null
     licence: null
+  municipal_capacity:
+    name: "Fluvius Open Data: Lokale productie-installaties per gemeente (Flemish Region)"
+    url: https://opendata.fluvius.be/explore/dataset/1_33-lp-open-data-fluvius/information/
+    licence: "Open data license - FLUVIUS (attribution)"
   plants:
     name: "OpenStreetMap contributors"
     url: https://www.openstreetmap.org/copyright
