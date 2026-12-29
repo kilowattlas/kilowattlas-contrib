@@ -54,6 +54,27 @@ def full(code, extra=""):
     return FULL.format(code=code, lower=code.lower(), extra=extra)
 
 
+class SiteTest(unittest.TestCase):
+    def test_the_status_page_has_every_country_and_escapes_its_text(self):
+        root = registry({"de.yaml": 'code: "DE"\nname: "Ger<many"\nzones:\n  - code: DE_LU\ncontributors: [octo-cat]\n'})
+        head, countries = reg.load(root)
+        page = reg.render_site(countries, head["home"])
+        self.assertIn("Ger&lt;many", page)
+        self.assertNotIn("Ger<many", page)
+        self.assertIn("countries/de.yaml", page)
+        self.assertIn("https://github.com/octo-cat", page)
+        self.assertIn("0/5", page)
+        self.assertIn("1/5", page)
+
+    def test_the_next_step_is_the_first_thing_missing(self):
+        zone = {"code": "X", "eic": "10Y", "sync_area": "nordic"}
+        none = {k: False for k, _, _ in reg.STEPS}
+        self.assertIn("EIC", reg.next_step({"zones": [{"code": "X"}]}, none)[0])
+        self.assertIn("real-time", reg.next_step({"zones": [zone]}, none)[0])
+        self.assertIn("plant register", reg.next_step({"zones": []}, none)[0])
+        self.assertIsNone(reg.next_step({"zones": [zone]}, {k: True for k in none}))
+
+
 class CommittedFilesTest(unittest.TestCase):
     def test_the_coverage_table_is_what_the_registry_gives(self):
         for path, text in reg.outputs().items():

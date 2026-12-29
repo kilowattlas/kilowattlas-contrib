@@ -1,0 +1,48 @@
+name: Suggest a data source
+description: You know where a country publishes electricity data. No code needed.
+title: "Data source: "
+labels: ["data source"]
+body:
+  - type: input
+    id: country
+    attributes:
+      label: Country
+      placeholder: Germany
+    validations:
+      required: true
+  - type: dropdown
+    id: gives
+    attributes:
+      label: What it gives
+      multiple: true
+      options:
+        - Production in real time
+        - Register of power plants
+        - Measured output per plant
+        - Solar capacity per municipality
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Link
+      description: The page or the API where the data is.
+      placeholder: https://
+    validations:
+      required: true
+  - type: input
+    id: licence
+    attributes:
+      label: Licence
+      description: The licence or terms by name, with a link if you have one. Leave empty if you do not know.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Who publishes it, how often it is updated, whether it needs a key.
+  - type: input
+    id: credit
+    attributes:
+      label: Credit
+      description: Write "yes" to be added to the country's contributors, whom kilowattlas.com names.

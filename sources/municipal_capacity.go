@@ -8,7 +8,7 @@ import "time"
 //
 // One fetcher per country. To add a country: write a file like
 // energinet_capacity.go or energimyndigheten_capacity.go, add it to MunicipalCapacityFetchers below, and name
-// it as `municipal_capacity` in the country's file (README.md says how).
+// it as `municipal_capacity` in the country's file (docs/municipal-capacity.md says how).
 
 // MunicipalCapacity is the capacity of one kind of source in one municipality.
 type MunicipalCapacity struct {

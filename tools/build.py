@@ -5,9 +5,11 @@ and writes what is made from it.
 
     python tools/build.py           # check, and write COVERAGE.md
     python tools/build.py --check   # write nothing; fail if COVERAGE.md is stale
+    python tools/build.py --site DIR   # also write the status page, DIR/index.html
 
-COVERAGE.md is the table of what each country has (README.md says what the
-columns mean).
+COVERAGE.md is the table of what each country has. The status page is the same
+table for a browser, with each country's next step; the pages workflow
+publishes it, and it is not committed.
 
 A program that reads the registry can have it as JSON:
 
@@ -29,6 +31,7 @@ which goes to the frontend JSON to be credited.
 
 import argparse
 import glob
+import html
 import json
 import os
 import re
@@ -51,6 +54,15 @@ CREDIT = {"contributors"}
 # A GitHub user name. The interface makes a link of it, so nothing else gets through.
 GITHUB_USER = re.compile(r"[A-Za-z0-9](?:-?[A-Za-z0-9]){0,38}")
 REUSE = {"free", "owner_consent"}
+REPO_URL = "https://github.com/kilowattlas/kilowattlas-contrib"
+# The steps of the coverage table, in order: key, heading, what it means.
+STEPS = [
+    ("production", "Production per zone", "Hourly production per bidding zone and kind is on the map."),
+    ("realtime", "Real time", "A national source gives production within minutes."),
+    ("register", "National plant register", "An official list of the country's plants is on record."),
+    ("measured", "Measured per plant", "Measured output of single plants may be shown."),
+    ("municipal", "Capacity per municipality", "Installed solar capacity per municipality is on the map."),
+]
 
 
 class RegistryError(Exception):
@@ -205,11 +217,118 @@ def steps(c, home=None):
     }
 
 
+def label(c):
+    """The country as the tables name it."""
+    return f"{c['name']} ({c['code']})" if c.get("name") else c["code"]
+
+
+def next_step(c, s):
+    """(what to do next for the country, the page that says how), or None."""
+    if any(not z.get("eic") or not z.get("sync_area") for z in c["zones"]):
+        return "Add the zone's EIC code and synchronous area", "docs/country-file.md"
+    if c["zones"] and not s["realtime"]:
+        return "Find a national real-time source", "docs/fetchers.md"
+    if not s["register"]:
+        return "Find the national plant register", "docs/country-file.md"
+    if not s["municipal"]:
+        return "Find solar capacity per municipality", "docs/municipal-capacity.md"
+    if not s["measured"]:
+        return "Find measured output per plant, free to show", "docs/country-file.md"
+    return None
+
+
+SITE_STYLE = """
+:root{color-scheme:light dark;--bg:#fff;--fg:#1c2024;--dim:#5f6b76;--line:#dfe3e7;--yes:#1a7f4b;--bar:#e8ecef;--link:#0b62c4}
+@media(prefers-color-scheme:dark){:root{--bg:#12161a;--fg:#e6e9ec;--dim:#98a3ad;--line:#2a3138;--yes:#4cc38a;--bar:#232a31;--link:#6cb0ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:26px;margin:0 0 6px}
+p{margin:0 0 14px}
+.lead{color:var(--dim);max-width:720px}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+.btn{display:inline-block;margin:0 10px 10px 0;padding:7px 14px;border:1px solid var(--line);border-radius:6px;font-weight:600}
+.wrap{overflow-x:auto;margin-top:20px}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;font-weight:600;color:var(--dim);position:sticky;top:0;background:var(--bg)}
+td.c,th.c{text-align:center}
+.yes{color:var(--yes);font-weight:700}
+.no{color:var(--dim)}
+.code{color:var(--dim);font-size:12px}
+.meter{display:inline-block;width:60px;height:8px;border-radius:4px;background:var(--bar);vertical-align:middle;margin-right:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--yes)}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:28px 0 0;color:var(--dim);font-size:13px}
+dt{font-weight:600;color:var(--fg)}
+dd{margin:0}
+footer{margin-top:28px;color:var(--dim);font-size:13px}
+"""
+
+
+def render_site(countries, home=None):
+    """The status page: every country's level, what it has and its next step."""
+    e = html.escape
+    blob = REPO_URL + "/blob/main/"
+    rows, count = [], {k: 0 for k, _, _ in STEPS}
+    for code in sorted(countries):
+        c = countries[code]
+        s = steps(c, home)
+        for k in count:
+            count[k] += s[k]
+        rows.append((-sum(s.values()), c.get("name", code), code, c, s))
+    body = []
+    for neg, name, code, c, s in sorted(rows, key=lambda r: r[:3]):
+        level = -neg
+        cells = "".join(f'<td class="c {"yes" if s[k] else "no"}">{"✓" if s[k] else "–"}</td>' for k, _, _ in STEPS)
+        step = next_step(c, s)
+        todo = f'<a href="{e(blob + step[1])}">{e(step[0])}</a>' if step else "Complete"
+        who = ", ".join(f'<a href="https://github.com/{e(n)}">@{e(n)}</a>' for n in c.get("contributors") or [])
+        body.append(
+            f'<tr><td><a href="{e(blob)}countries/{code.lower()}.yaml">{e(name)}</a> <span class="code">{code}</span></td>'
+            f'<td><span class="meter"><i style="width:{level * 100 // len(STEPS)}%"></i></span>{level}/{len(STEPS)}</td>'
+            f'{cells}<td>{todo}</td><td>{who}</td></tr>')
+    heads = "".join(f'<th class="c">{e(h)}</th>' for _, h, _ in STEPS)
+    legend = "".join(f"<dt>{e(h)}</dt><dd>{e(d)} {count[k]} of {len(countries)} countries.</dd>" for k, h, d in STEPS)
+    return f"""<!DOCTYPE html>
+<!-- {WRITTEN} -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kilowattlas: status per country</title>
+<meta name="description" content="What Kilowattlas, the live map of Europe's electricity, has for each country, and what is missing.">
+<style>{SITE_STYLE}</style>
+</head>
+<body>
+<main>
+<h1>Status per country</h1>
+<p class="lead"><a href="https://kilowattlas.com">Kilowattlas</a> is a live map of Europe's electricity. This is what it has
+for each of {len(countries)} countries, and the next thing each one needs. A country's name opens its file.</p>
+<p><a class="btn" href="{REPO_URL}#three-ways-to-help">How to help</a><a class="btn" href="{REPO_URL}/issues/new/choose">Suggest a data source</a></p>
+<div class="wrap">
+<table>
+<thead><tr><th>Country</th><th>Level</th>{heads}<th>Next step</th><th>Contributors</th></tr></thead>
+<tbody>
+{chr(10).join(body)}
+</tbody>
+</table>
+</div>
+<dl>{legend}</dl>
+<footer>Every country's power plants are on the map already, from OpenStreetMap. Data and code:
+<a href="{REPO_URL}">kilowattlas-contrib</a>, Apache 2.0.</footer>
+</main>
+</body>
+</html>
+"""
+
+
 def render_coverage(countries, home=None):
     mark = {True: "yes", False: "–"}
     rows = ["<!-- Written by tools/build.py. Do not edit. -->",
             "# Coverage", "",
-            "What each country has. The columns are explained in [README.md](README.md).", "",
+            "What each country has. The same table with each country's next step: "
+            "[status page](https://kilowattlas.github.io/kilowattlas-contrib/).", "",
             "| Country | Production per zone | Real time | National plant register | Measured per plant | Capacity per municipality |",
             "|---|---|---|---|---|---|"]
     count = {"production": 0, "realtime": 0, "register": 0, "measured": 0, "municipal": 0}
@@ -217,7 +336,7 @@ def render_coverage(countries, home=None):
         s = steps(countries[code], home)
         for k in count:
             count[k] += s[k]
-        rows.append(f"| {code} | {mark[s['production']]} | {mark[s['realtime']]} | {mark[s['register']]} | {mark[s['measured']]} | {mark[s['municipal']]} |")
+        rows.append(f"| {label(countries[code])} | {mark[s['production']]} | {mark[s['realtime']]} | {mark[s['register']]} | {mark[s['measured']]} | {mark[s['municipal']]} |")
     rows += ["", f"{len(countries)} countries: {count['production']} with production per zone, "
                  f"{count['realtime']} with a real-time source, {count['register']} with a national plant register, "
                  f"{count['measured']} with measured output per plant, "
@@ -241,9 +360,14 @@ def main():
     ap.add_argument("--check", action="store_true", help="write nothing; fail if a file is not what the registry gives")
     ap.add_argument("--countries-json", metavar="PATH", help="also write the countries besides the home country as JSON")
     ap.add_argument("--frontend-json", metavar="PATH", help="also write the countries with production as JSON for an interface")
+    ap.add_argument("--site", metavar="DIR", help="also write the status page, DIR/index.html")
     args = ap.parse_args()
     try:
         out = outputs(countries_json=args.countries_json, frontend_json=args.frontend_json)
+        if args.site:
+            head, countries = load()
+            os.makedirs(args.site, exist_ok=True)
+            out[os.path.join(args.site, "index.html")] = render_site(countries, head["home"])
     except RegistryError as e:
         sys.exit(str(e))
     stale = []

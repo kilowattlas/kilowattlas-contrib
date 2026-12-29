@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Status per country
+    url: https://kilowattlas.github.io/kilowattlas-contrib/
+    about: What each country has, and the next thing it needs.

@@ -1,0 +1,44 @@
+# Capacity per municipality
+
+Most solar panels are on roofs, and no open register lists them one by one.
+Many countries publish the total per municipality instead. With it the map
+can show solar where it stands.
+
+Wanted per country: installed solar capacity in MW for every municipality,
+from an official publisher, updated at least once a year.
+
+To add a country:
+
+1. Find the dataset and its licence. The licence must allow showing the
+   figures again, also commercially, with credit at most (CC0, CC BY, a
+   national open-government licence). Not share-alike, not non-commercial.
+   Unsure? Open an issue with the link.
+2. Write `sources/<publisher>_capacity.go` in the shape of
+   `energinet_capacity.go` (a plain JSON API) or
+   `energimyndigheten_capacity.go` (a PxWeb statistics database, which many
+   statistics offices run). It returns one `MunicipalCapacity` per
+   municipality, for the newest period published:
+   - `Municipality`: the country's official municipality code, as text. It
+     must be the `ref` tag of the municipality's boundary in OpenStreetMap,
+     which is how the map finds the area. Say in the pull request how many
+     codes you matched.
+   - `Kind`: `"solar"`.
+   - `MW`: as the publisher counts it. Say in the file's first comment
+     whether it is panel (DC) or inverter (AC) capacity, if the publisher
+     says.
+   - `Units`: number of installations, 0 if not given.
+   - `AsOf`: the day the figures are for.
+   Leave out a row without a figure, also one the publisher withholds.
+   Never write 0 for unknown.
+3. Add the fetcher to `MunicipalCapacityFetchers` in
+   `sources/municipal_capacity.go`, under the country's code.
+4. In the country file, set `municipal_capacity` to the fetcher's name and
+   add `sources.municipal_capacity` with name, URL and licence. All three
+   are required. kilowattlas.com shows the name as the source of the
+   figures, with a link to the URL.
+5. Follow the [fetcher rules](fetchers.md), and run the checks in
+   [country-file.md](country-file.md) as well.
+
+A dataset that is a file to download (CSV, Excel) and has no API works the
+same way: the fetcher downloads and reads the file. If it cannot be read with
+Go's standard library, open an issue.

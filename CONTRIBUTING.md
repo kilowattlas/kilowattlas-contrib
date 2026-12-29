@@ -1,4 +1,4 @@
 # Contributing
 
-Everything is in [README.md](README.md): what is wanted, the file format,
-the rules and the commands to run. Nothing to sign.
+Start at [README.md](README.md#three-ways-to-help): three ways to help, from
+five minutes up. Formats and rules are in [docs/](docs/). Nothing to sign.

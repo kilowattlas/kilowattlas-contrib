@@ -1,4 +1,5 @@
 code: "DE"
+name: Germany
 
 zones:
   - code: DE_LU
