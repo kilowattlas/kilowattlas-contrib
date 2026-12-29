@@ -23,7 +23,7 @@ To add a country:
      which is how the map finds the area: the `ref` tag, or the country's
      own tag where it has one (`ref:gemeentecode` in the Netherlands,
      `de:amtlicher_gemeindeschluessel` in Germany, `ref:INS` in Belgium,
-     `ref:INSEE` in France; say which in the pull request). Say in the
+     `ref:INSEE` in France, `ref:lau2` in Luxembourg; say which in the pull request). Say in the
      pull request how many codes you matched.
    - `Kind`: `"solar"`.
    - `MW`: as the publisher counts it. Say in the file's first comment

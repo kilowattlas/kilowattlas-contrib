@@ -4,11 +4,17 @@ name: Luxembourg
 zones:
   - code: DE_LU
 
+municipal_capacity: leneda
+
 sources:
   zones:
     name: null
     url: null
     licence: null
+  municipal_capacity:
+    name: "Leneda (Creos): La production d'énergie électrique au Luxembourg"
+    url: https://data.public.lu/fr/datasets/la-production-denergie-electrique-au-luxembourg/
+    licence: "CC0 1.0"
   plants:
     name: "OpenStreetMap contributors"
     url: https://www.openstreetmap.org/copyright

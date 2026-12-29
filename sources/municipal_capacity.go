@@ -19,7 +19,7 @@ type MunicipalCapacity struct {
 	// code on the municipality's boundary in OpenStreetMap: its `ref`, or the
 	// country's own tag where it has one (the Netherlands: ref:gemeentecode,
 	// Germany: de:amtlicher_gemeindeschluessel, Belgium: ref:INS,
-	// France: ref:INSEE).
+	// France: ref:INSEE, Luxembourg: ref:lau2).
 	Municipality string
 	// Kind is the kind of source: "solar".
 	Kind string
@@ -46,6 +46,7 @@ var MunicipalCapacityFetchers = map[string]MunicipalCapacityFetcher{
 	"DE": {Name: "mastr", Fetch: func() ([]MunicipalCapacity, error) { return NewMaStRCapacityClient().Fetch() }},
 	"DK": {Name: "energinet", Fetch: func() ([]MunicipalCapacity, error) { return NewEnerginetCapacityClient().Fetch() }},
 	"FR": {Name: "odre", Fetch: func() ([]MunicipalCapacity, error) { return NewODRECapacityClient().Fetch() }},
+	"LU": {Name: "leneda", Fetch: func() ([]MunicipalCapacity, error) { return NewLenedaCapacityClient().Fetch() }},
 	"NL": {Name: "cbs", Fetch: func() ([]MunicipalCapacity, error) { return NewCBSCapacityClient().Fetch() }},
 	"NO": {Name: "elhub", Fetch: func() ([]MunicipalCapacity, error) { return NewElhubCapacityClient().Fetch() }},
 	"SE": {Name: "energimyndigheten", Fetch: func() ([]MunicipalCapacity, error) { return NewEnergimyndighetenCapacityClient().Fetch() }},
