@@ -14,6 +14,7 @@ the answer.
 | `energimyndigheten_capacity.go` | Energimyndigheten, statistics database | Sweden's solar capacity per municipality | No |
 | `elhub_capacity.go` | Elhub, Energy Data API | Norway's solar capacity per municipality | No |
 | `cbs_capacity.go` | Statistics Netherlands (CBS), StatLine | The Netherlands' solar capacity per municipality | No |
+| `energiereporter_capacity.go` | Energie Reporter (geoimpact, EnergieSchweiz) | Switzerland's solar capacity per municipality | No |
 | `fluvius_capacity.go` | Fluvius Open Data | Flanders' solar capacity per municipality | No |
 | `leneda_capacity.go` | Leneda (Creos), data.public.lu | Luxembourg's solar capacity per commune | No |
 | `mastr_capacity.go` | Bundesnetzagentur, Marktstammdatenregister | Germany's solar capacity per municipality | No |

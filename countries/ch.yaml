@@ -4,11 +4,17 @@ name: Switzerland
 zones:
   - code: CH
 
+municipal_capacity: energiereporter
+
 sources:
   zones:
     name: null
     url: null
     licence: null
+  municipal_capacity:
+    name: "Energie Reporter (geoimpact, EnergieSchweiz), from the Federal Office of Energy's register of electricity production plants"
+    url: https://www.energiereporter.ch
+    licence: "CC BY 4.0"
   plants:
     name: "OpenStreetMap contributors"
     url: https://www.openstreetmap.org/copyright

@@ -23,8 +23,9 @@ To add a country:
      which is how the map finds the area: the `ref` tag, or the country's
      own tag where it has one (`ref:gemeentecode` in the Netherlands,
      `de:amtlicher_gemeindeschluessel` in Germany, `ref:INS` in Belgium,
-     `ref:INSEE` in France, `ref:lau2` in Luxembourg; say which in the pull request). Say in the
-     pull request how many codes you matched.
+     `ref:INSEE` in France, `ref:lau2` in Luxembourg,
+     `swisstopo:BFS_NUMMER` in Switzerland). Say in the pull request
+     which tag it is and how many codes you matched.
    - `Kind`: `"solar"`.
    - `MW`: as the publisher counts it. Say in the file's first comment
      whether it is panel (DC) or inverter (AC) capacity, if the publisher
