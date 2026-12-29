@@ -1,3 +1,5 @@
+<img src="docs/img/logo.png" alt="Kilowattlas logo" width="72" align="right">
+
 # Kilowattlas contrib
 
 [Kilowattlas](https://kilowattlas.com) is a live map of Europe's electricity:
@@ -9,9 +11,9 @@ names you where it shows that country.
 
 ## Status per country
 
-[![Map of Europe, each country coloured by how much Kilowattlas has for it](https://kilowattlas.github.io/kilowattlas-contrib/status.svg)](https://kilowattlas.github.io/kilowattlas-contrib/)
+[![Map of Europe, each country coloured by how much Kilowattlas has for it](docs/img/status.svg)](https://kilowattlas.github.io/kilowattlas-contrib/)
 
-Red countries have plants on the map and nothing else yet. Green ones have
+White countries have plants on the map and nothing else yet. Green ones have
 all five steps.
 **[Open the status page](https://kilowattlas.github.io/kilowattlas-contrib/)**
 to see what each country has and the next thing it needs.
@@ -30,6 +32,33 @@ to see what each country has and the next thing it needs.
 
 Every pull request is checked automatically. Nothing to install, nothing to
 sign.
+
+## Let your AI agent do it
+
+1. Fork this repository (the "Fork" button at the top) and open your fork in
+   an AI coding agent: Claude Code, Cursor, Copilot, Codex or another.
+2. Paste this:
+
+   ```text
+   Read AGENTS.md. Find the first available task: in COVERAGE.md, the
+   country with the lowest level that has no open pull request. Tell me in
+   two sentences what you would add and where you would find it. Then wait
+   for my go-ahead.
+   ```
+
+   Want your own country? Add "Take <country>." at the end.
+3. Say go. The agent finds the source, changes the files, runs the checks and
+   commits on a branch.
+4. Open the pull request: push the branch, open your fork on GitHub and press
+   "Compare & pull request".
+
+After the pull request:
+
+1. The check runs within a minute. Red cross? Paste the error to your agent.
+2. A maintainer reads it, usually within a few days, and merges it or asks
+   a question in the pull request.
+3. After the next release, kilowattlas.com names you where it shows the
+   country, and the status page shows the new level.
 
 ## Most wanted
 

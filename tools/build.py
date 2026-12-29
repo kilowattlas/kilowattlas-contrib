@@ -3,9 +3,9 @@
 Checks the registry (registry.yaml and one file per country in countries/)
 and writes what is made from it.
 
-    python tools/build.py           # check, and write COVERAGE.md
-    python tools/build.py --check   # write nothing; fail if COVERAGE.md is stale
-    python tools/build.py --site DIR   # also write the status page, DIR/index.html, and its map, DIR/status.svg
+    python tools/build.py           # check, and write COVERAGE.md and docs/img/status.svg
+    python tools/build.py --check   # write nothing; fail if either is stale
+    python tools/build.py --site DIR   # also write the status page, DIR/index.html
 
 The status page's map is drawn from tools/europe_map.json (tools/europe_map.py
 writes it); its font is in tools/site/, which is copied next to the page.
@@ -64,8 +64,8 @@ STEPS = [
     ("production", "Production per zone", "Hourly production per bidding zone and kind is on the map."),
     ("realtime", "Real time", "A national source gives production within minutes."),
     ("register", "National plant register", "An official list of the country's plants is on record."),
-    ("measured", "Measured per plant", "Measured output of single plants may be shown."),
     ("municipal", "Capacity per municipality", "Installed solar capacity per municipality is on the map."),
+    ("measured", "Measured per plant", "Measured output of single plants may be shown."),
 ]
 
 
@@ -245,7 +245,7 @@ SITE_STYLE = """
 @font-face{font-family:Lexend;src:url(lexend-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:light;--bg:linear-gradient(135deg,#e0f2fe 0%,#f0f9ff 50%,#dbeafe 100%);--card:rgba(255,255,255,.82);--line:rgba(147,197,253,.5);
 --fg:#0c4a6e;--fg2:#075985;--dim:#55677a;--accent:#0284c7;--on:#fff;--row:rgba(224,242,254,.7);--shadow:0 8px 32px rgba(12,74,110,.10);
---sea:#e3f1fb;--land:#d3d8de;--edge:#fff;--l0:#e5534b;--l1:#f08a3c;--l2:#f5c542;--l3:#c9d64a;--l4:#7fc45a;--l5:#2f9e55;--yes:#2f9e55}
+--sea:#e3f1fb;--land:#d3d8de;--edge:#93a9bd;--l0:#fff;--l1:#e5534b;--l2:#f08a3c;--l3:#f5c542;--l4:#9ccc4a;--l5:#2f9e55;--yes:#2f9e55}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;min-height:100vh;background:var(--bg) fixed;color:var(--fg);font:15px/1.55 Lexend,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -253,7 +253,9 @@ a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 a:focus-visible,.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .top{max-width:1180px;margin:0 auto;padding:18px 20px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{font-weight:700;font-size:18px;color:var(--fg)}
+.brand{font-weight:700;font-size:18px;color:var(--fg);display:inline-flex;align-items:center;gap:10px}
+.brand:hover{text-decoration:none}
+.brand img{border-radius:9px}
 .brand span{font-weight:400;color:var(--dim)}
 .top nav{display:flex;align-items:center;gap:10px}
 .top nav a{font-weight:500}
@@ -275,7 +277,7 @@ details.card{margin-top:18px}
 summary{cursor:pointer;font-weight:600;color:var(--accent)}
 details[open] summary{margin-bottom:14px}
 .map svg{display:block;width:100%;height:auto;border-radius:12px;background:var(--sea)}
-.map .nb{fill:var(--land);stroke:var(--edge);stroke-width:.5}
+.map .nb{fill:var(--land);stroke:#fff;stroke-width:.5}
 .map a path,.map a circle{stroke:var(--edge);stroke-width:.8;stroke-linejoin:round;transition:stroke-width .12s}
 .map a:hover path,.map a:hover circle,.map a:focus path,.map a:focus circle{stroke:var(--fg);stroke-width:1.8}
 .map a:focus{outline:none}
@@ -313,6 +315,7 @@ tr{scroll-margin-top:12px}
 footer{margin-top:22px;color:var(--dim);font-size:13px}
 @media(max-width:760px){
 .top nav a:first-child{display:none}
+.brand span{display:none}
 h1{margin-top:8px}
 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 table,tbody,tr,td{display:block}
@@ -363,7 +366,7 @@ def levels_of(countries, home=None):
     return {code: sum(steps(c, home).values()) for code, c in countries.items()}
 
 
-STATUS_COLOURS = ["#e5534b", "#f08a3c", "#f5c542", "#c9d64a", "#7fc45a", "#2f9e55"]
+STATUS_COLOURS = ["#ffffff", "#e5534b", "#f08a3c", "#f5c542", "#9ccc4a", "#2f9e55"]
 OUTSIDE_COLOUR = "#d3d8de"
 
 
@@ -376,7 +379,7 @@ def render_status_svg(shapes, levels):
            f'<clipPath id="f"><rect width="{w}" height="{h}" rx="14"/></clipPath>',
            f'<g clip-path="url(#f)"><rect width="{w}" height="{h}" fill="#e3f1fb"/>',
            f'<path d="{shapes["neighbours"]}" fill="{OUTSIDE_COLOUR}" stroke="#fff" stroke-width=".5"/>',
-           '<g stroke="#fff" stroke-width=".8" stroke-linejoin="round">']
+           '<g stroke="#93a9bd" stroke-width=".8" stroke-linejoin="round">']
     dots = []
     for code in sorted(levels):
         shape = shapes["countries"].get(code)
@@ -390,7 +393,7 @@ def render_status_svg(shapes, levels):
     out += dots + ["</g></g>", f'<g font-size="17" fill="#0c4a6e"><text x="18" y="{h + 28}">Level:</text>']
     for i, fill in enumerate(STATUS_COLOURS):
         x = 84 + i * 52
-        out.append(f'<rect x="{x}" y="{h + 14}" width="18" height="18" rx="4" fill="{fill}"/>'
+        out.append(f'<rect x="{x}" y="{h + 14}" width="18" height="18" rx="4" fill="{fill}" stroke="#93a9bd"/>'
                    f'<text x="{x + 25}" y="{h + 28}">{i}</text>')
     x = 84 + len(STATUS_COLOURS) * 52 + 16
     out.append(f'<rect x="{x}" y="{h + 14}" width="18" height="18" rx="4" fill="{OUTSIDE_COLOUR}"/>'
@@ -443,15 +446,16 @@ def render_site(countries, home=None, shapes=None):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kilowattlas: status per country</title>
 <meta name="description" content="What Kilowattlas, the live map of Europe's electricity, has for each country, and what is missing.">
+<link rel="icon" href="logo.png">
 <style>{SITE_STYLE}</style>
 </head>
 <body>
-<header class="top"><a class="brand" href="https://app.kilowattlas.com" target="_blank" rel="noopener">Kilowattlas <span>open data</span></a>
+<header class="top"><a class="brand" href="https://app.kilowattlas.com" target="_blank" rel="noopener"><img src="logo.png" alt="" width="36" height="36">Kilowattlas <span>open data</span></a>
 <nav><a class="btn" href="https://app.kilowattlas.com" target="_blank" rel="noopener">The live map</a><a class="btn dark gh" href="{REPO_URL}" target="_blank" rel="noopener">{icon}GitHub</a></nav></header>
 <main>
 <h1>Status per country</h1>
 <p class="lead">What Kilowattlas has for each country in Europe, and what it needs next.</p>
-<p><a class="btn primary gh" href="{REPO_URL}#three-ways-to-help">{icon}Help on GitHub</a><a class="btn" href="{REPO_URL}/issues/new?template=data-source.yml">Suggest a data source</a></p>
+<p><a class="btn primary gh" href="{REPO_URL}#three-ways-to-help">{icon}Help on GitHub</a><a class="btn" href="{REPO_URL}#let-your-ai-agent-do-it">Let your AI agent do it</a><a class="btn" href="{REPO_URL}/issues/new?template=data-source.yml">Suggest a data source</a></p>
 {card}
 <details class="card"><summary>Read more: what the levels mean</summary>
 <ol class="steps">{ladder}</ol>
@@ -478,14 +482,17 @@ def render_coverage(countries, home=None):
             "# Coverage", "",
             "What each country has. The same table with each country's next step: "
             "[status page](https://kilowattlas.github.io/kilowattlas-contrib/).", "",
-            "| Country | Production per zone | Real time | National plant register | Measured per plant | Capacity per municipality |",
-            "|---|---|---|---|---|---|"]
+            "| Country | Level | Production per zone | Real time | National plant register | Capacity per municipality | Measured per plant | Next step |",
+            "|---|---|---|---|---|---|---|---|"]
     count = {"production": 0, "realtime": 0, "register": 0, "measured": 0, "municipal": 0}
     for code in sorted(countries):
         s = steps(countries[code], home)
         for k in count:
             count[k] += s[k]
-        rows.append(f"| {label(countries[code])} | {mark[s['production']]} | {mark[s['realtime']]} | {mark[s['register']]} | {mark[s['measured']]} | {mark[s['municipal']]} |")
+        step = next_step(countries[code], s)
+        todo = f"{step[0]} ([how]({step[1]}))" if step else "Complete"
+        rows.append(f"| {label(countries[code])} | {sum(s.values())} | {mark[s['production']]} | {mark[s['realtime']]} | "
+                    f"{mark[s['register']]} | {mark[s['municipal']]} | {mark[s['measured']]} | {todo} |")
     rows += ["", f"{len(countries)} countries: {count['production']} with production per zone, "
                  f"{count['realtime']} with a real-time source, {count['register']} with a national plant register, "
                  f"{count['measured']} with measured output per plant, "
@@ -497,6 +504,11 @@ def outputs(registry=REGISTRY, countries_json=None, frontend_json=None):
     """The files to write, by path."""
     head, countries = load(registry)
     out = {os.path.join(registry, "COVERAGE.md"): render_coverage(countries, head["home"])}
+    shapes = europe_map()
+    if shapes and os.path.isdir(os.path.join(registry, "docs", "img")):
+        # The map README.md shows. Committed, so that it is the README's own
+        # version: GitHub keeps a picture from another site for a long time.
+        out[os.path.join(registry, "docs", "img", "status.svg")] = render_status_svg(shapes, levels_of(countries, head["home"]))
     if countries_json:
         out[countries_json] = render_json(build(head, countries))
     if frontend_json:
@@ -518,8 +530,6 @@ def main():
             os.makedirs(args.site, exist_ok=True)
             shapes = europe_map()
             out[os.path.join(args.site, "index.html")] = render_site(countries, head["home"], shapes)
-            if shapes:
-                out[os.path.join(args.site, "status.svg")] = render_status_svg(shapes, levels_of(countries, head["home"]))
             if not args.check:
                 for name in os.listdir(os.path.join(REPO, "tools", "site")):
                     shutil.copy(os.path.join(REPO, "tools", "site", name), args.site)
