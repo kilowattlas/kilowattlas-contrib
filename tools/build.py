@@ -5,7 +5,7 @@ and writes what is made from it.
 
     python tools/build.py           # check, and write COVERAGE.md
     python tools/build.py --check   # write nothing; fail if COVERAGE.md is stale
-    python tools/build.py --site DIR   # also write the status page, DIR/index.html
+    python tools/build.py --site DIR   # also write the status page, DIR/index.html, and its map, DIR/status.svg
 
 The status page's map is drawn from tools/europe_map.json (tools/europe_map.py
 writes it); its font is in tools/site/, which is copied next to the page.
@@ -355,6 +355,43 @@ def render_map(shapes, levels, names):
     return "\n".join(out + dots + ["</svg>"])
 
 
+def levels_of(countries, home=None):
+    """Every country's level: the number of steps it has."""
+    return {code: sum(steps(c, home).values()) for code, c in countries.items()}
+
+
+STATUS_COLOURS = ["#ffffff", "#c9f2d9", "#86dfae", "#3fc486", "#0d9a61", "#06603f"]
+
+
+def render_status_svg(shapes, levels):
+    """The map as a picture of its own, with its key: what README.md shows."""
+    w, h = shapes["width"], shapes["height"]
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h + 44}" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">',
+           "<title>Kilowattlas: level per country</title>",
+           f'<rect width="{w}" height="{h + 44}" rx="14" fill="#f0f9ff"/>',
+           f'<clipPath id="f"><rect width="{w}" height="{h}" rx="14"/></clipPath>',
+           f'<g clip-path="url(#f)"><rect width="{w}" height="{h}" fill="#cfe6f7"/>',
+           f'<path d="{shapes["neighbours"]}" fill="#eef4f9" stroke="#8fb3cf" stroke-width=".4" stroke-opacity=".5"/>',
+           '<g stroke="#8fb3cf" stroke-width=".7" stroke-linejoin="round">']
+    dots = []
+    for code in sorted(levels):
+        shape = shapes["countries"].get(code)
+        if not shape:
+            continue
+        fill = STATUS_COLOURS[levels[code]]
+        if shape["d"]:
+            out.append(f'<path d="{shape["d"]}" fill="{fill}"/>')
+        if "dot" in shape:
+            dots.append(f'<circle cx="{shape["dot"][0]}" cy="{shape["dot"][1]}" r="5" fill="{fill}"/>')
+    out += dots + ["</g></g>", f'<g font-size="17" fill="#0c4a6e"><text x="18" y="{h + 28}">Steps done, of {len(STEPS)}:</text>']
+    for i, fill in enumerate(STATUS_COLOURS):
+        x = 180 + i * 58
+        out.append(f'<rect x="{x}" y="{h + 14}" width="18" height="18" rx="4" fill="{fill}" stroke="#8fb3cf"/>'
+                   f'<text x="{x + 25}" y="{h + 28}">{i}</text>')
+    out.append(f'<text x="{w - 18}" y="{h + 28}" text-anchor="end" fill="#55677a">kilowattlas.github.io/kilowattlas-contrib</text></g></svg>')
+    return "\n".join(out) + "\n"
+
+
 def render_site(countries, home=None, shapes=None):
     """The status page: a map and a table of every country's level, what it has and its next step."""
     e = html.escape
@@ -471,7 +508,10 @@ def main():
         if args.site:
             head, countries = load()
             os.makedirs(args.site, exist_ok=True)
-            out[os.path.join(args.site, "index.html")] = render_site(countries, head["home"], europe_map())
+            shapes = europe_map()
+            out[os.path.join(args.site, "index.html")] = render_site(countries, head["home"], shapes)
+            if shapes:
+                out[os.path.join(args.site, "status.svg")] = render_status_svg(shapes, levels_of(countries, head["home"]))
             if not args.check:
                 for name in os.listdir(os.path.join(REPO, "tools", "site")):
                     shutil.copy(os.path.join(REPO, "tools", "site", name), args.site)

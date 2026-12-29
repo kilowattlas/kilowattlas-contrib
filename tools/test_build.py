@@ -83,6 +83,15 @@ class SiteTest(unittest.TestCase):
             self.assertIn(f'href="#{code.lower()}"', page)
             self.assertIn(code, shapes["countries"])
 
+    def test_the_map_for_the_readme_is_well_formed_and_coloured_by_level(self):
+        import xml.dom.minidom
+        head, countries = reg.load()
+        levels = reg.levels_of(countries, head["home"])
+        picture = reg.render_status_svg(reg.europe_map(), levels)
+        xml.dom.minidom.parseString(picture)
+        for level in set(levels.values()):
+            self.assertIn(f'fill="{reg.STATUS_COLOURS[level]}"/>', picture)
+
     def test_the_next_step_is_the_first_thing_missing(self):
         zone = {"code": "X", "eic": "10Y", "sync_area": "nordic"}
         none = {k: False for k, _, _ in reg.STEPS}

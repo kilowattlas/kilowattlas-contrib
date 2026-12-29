@@ -7,9 +7,17 @@ This repository is its open part: the facts about each country, and the code
 that fetches public data. Add what you know about your country, and the map
 names you where it shows that country.
 
-### [Status per country: see the map of what is missing →](https://kilowattlas.github.io/kilowattlas-contrib/)
+## Status per country
 
-[![The Kilowattlas map](docs/img/map.png)](https://kilowattlas.com)
+[![Map of Europe, each country coloured by how much Kilowattlas has for it](https://kilowattlas.github.io/kilowattlas-contrib/status.svg)](https://kilowattlas.github.io/kilowattlas-contrib/)
+
+White countries have plants on the map and nothing else yet.
+**[Open the status page](https://kilowattlas.github.io/kilowattlas-contrib/)**
+to see what each country has and the next thing it needs.
+
+## The map
+
+[![The Kilowattlas map of Europe](docs/img/map.png)](https://kilowattlas.com)
 
 ## Three ways to help
 
