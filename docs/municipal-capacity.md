@@ -19,8 +19,10 @@ To add a country:
    statistics offices run). It returns one `MunicipalCapacity` per
    municipality, for the newest period published:
    - `Municipality`: the country's official municipality code, as text. It
-     must be the `ref` tag of the municipality's boundary in OpenStreetMap,
-     which is how the map finds the area. Say in the pull request how many
+     must be the code on the municipality's boundary in OpenStreetMap,
+     which is how the map finds the area: the `ref` tag, or the country's
+     own tag where it has one (`ref:gemeentecode` in the Netherlands; say
+     which in the pull request). Say in the pull request how many
      codes you matched.
    - `Kind`: `"solar"`.
    - `MW`: as the publisher counts it. Say in the file's first comment

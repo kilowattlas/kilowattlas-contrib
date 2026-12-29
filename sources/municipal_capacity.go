@@ -16,7 +16,8 @@ type MunicipalCapacity struct {
 	Country string
 	// Municipality is the country's official code of the municipality, as
 	// the publisher writes it (Denmark: "101" for Copenhagen). It is the
-	// `ref` of the municipality's boundary in OpenStreetMap.
+	// code on the municipality's boundary in OpenStreetMap: its `ref`, or the
+	// country's own tag where it has one (the Netherlands: ref:gemeentecode).
 	Municipality string
 	// Kind is the kind of source: "solar".
 	Kind string
@@ -40,6 +41,7 @@ type MunicipalCapacityFetcher struct {
 // MunicipalCapacityFetchers are the countries that have one, by country code.
 var MunicipalCapacityFetchers = map[string]MunicipalCapacityFetcher{
 	"DK": {Name: "energinet", Fetch: func() ([]MunicipalCapacity, error) { return NewEnerginetCapacityClient().Fetch() }},
+	"NL": {Name: "cbs", Fetch: func() ([]MunicipalCapacity, error) { return NewCBSCapacityClient().Fetch() }},
 	"NO": {Name: "elhub", Fetch: func() ([]MunicipalCapacity, error) { return NewElhubCapacityClient().Fetch() }},
 	"SE": {Name: "energimyndigheten", Fetch: func() ([]MunicipalCapacity, error) { return NewEnergimyndighetenCapacityClient().Fetch() }},
 }

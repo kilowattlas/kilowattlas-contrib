@@ -4,11 +4,17 @@ name: Netherlands
 zones:
   - code: NL
 
+municipal_capacity: cbs
+
 sources:
   zones:
     name: null
     url: null
     licence: null
+  municipal_capacity:
+    name: "CBS StatLine: Zonnestroom; vermogen, bedrijven en woningen, regio (85005NED)"
+    url: https://opendata.cbs.nl/statline/#/CBS/nl/dataset/85005NED/table
+    licence: "CC BY 4.0"
   plants:
     name: "OpenStreetMap contributors"
     url: https://www.openstreetmap.org/copyright
