@@ -22,11 +22,17 @@ zones:
     sync_area: nordic
     city: Malmö
 
+municipal_capacity: energimyndigheten
+
 sources:
   zones:
     name: "ENTSO-E, list of EIC area codes"
     url: null
     licence: null
+  municipal_capacity:
+    name: "Energimyndigheten, Nätanslutna solcellsanläggningar (EN0123)"
+    url: https://www.energimyndigheten.se/statistik/officiell-energistatistik/tillforsel-och-anvandning/natanslutna-solcellsanlaggningar/
+    licence: "Energimyndigheten's terms of use for statistics (free re-use with the credit \"Källa: Energimyndigheten\")"
   plants:
     name: null
     url: null

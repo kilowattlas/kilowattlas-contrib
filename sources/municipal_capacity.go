@@ -7,7 +7,7 @@ import "time"
 // on roofs above all) that no open register lists one by one.
 //
 // One fetcher per country. To add a country: write a file like
-// energinet_capacity.go, add it to MunicipalCapacityFetchers below, and name
+// energinet_capacity.go or energimyndigheten_capacity.go, add it to MunicipalCapacityFetchers below, and name
 // it as `municipal_capacity` in the country's file (README.md says how).
 
 // MunicipalCapacity is the capacity of one kind of source in one municipality.
@@ -40,4 +40,5 @@ type MunicipalCapacityFetcher struct {
 // MunicipalCapacityFetchers are the countries that have one, by country code.
 var MunicipalCapacityFetchers = map[string]MunicipalCapacityFetcher{
 	"DK": {Name: "energinet", Fetch: func() ([]MunicipalCapacity, error) { return NewEnerginetCapacityClient().Fetch() }},
+	"SE": {Name: "energimyndigheten", Fetch: func() ([]MunicipalCapacity, error) { return NewEnergimyndighetenCapacityClient().Fetch() }},
 }

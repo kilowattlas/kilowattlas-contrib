@@ -43,7 +43,7 @@ What each country has. The columns are explained in [README.md](README.md).
 | PT | – | – | – | – | – |
 | RO | – | – | – | – | – |
 | RS | – | – | – | – | – |
-| SE | yes | – | – | – | – |
+| SE | yes | – | – | – | yes |
 | SI | – | – | – | – | – |
 | SK | – | – | – | – | – |
 | SM | – | – | – | – | – |
@@ -52,4 +52,4 @@ What each country has. The columns are explained in [README.md](README.md).
 | VA | – | – | – | – | – |
 | XK | – | – | – | – | – |
 
-46 countries: 7 with production per zone, 2 with a real-time source, 2 with a national plant register, 0 with measured output per plant, 1 with capacity per municipality.
+46 countries: 7 with production per zone, 2 with a real-time source, 2 with a national plant register, 0 with measured output per plant, 2 with capacity per municipality.

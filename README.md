@@ -78,6 +78,7 @@ Rules:
 | `energinet.go` | Energinet, Energi Data Service | Denmark in real time | No |
 | `energinet_fuels.go` | Energinet, Energi Data Service | Denmark's thermal generation per fuel, by the hour | No |
 | `energinet_capacity.go` | Energinet, Energi Data Service | Denmark's solar capacity per municipality | No |
+| `energimyndigheten_capacity.go` | Energimyndigheten, statistics database | Sweden's solar capacity per municipality | No |
 | `ecb.go` | European Central Bank | Euro reference rates | No |
 | `openmeteo.go` | Open-Meteo | Wind forecast | No |
 
@@ -119,7 +120,9 @@ To add a country:
    national open-government licence). Not share-alike, not non-commercial.
    Unsure? Open an issue with the link.
 2. Write `sources/<publisher>_capacity.go` in the shape of
-   `energinet_capacity.go`. It returns one `MunicipalCapacity` per
+   `energinet_capacity.go` (a plain JSON API) or
+   `energimyndigheten_capacity.go` (a PxWeb statistics database, which many
+   statistics offices run). It returns one `MunicipalCapacity` per
    municipality, for the newest period published:
    - `Municipality`: the country's official municipality code, as text. It
      must be the `ref` tag of the municipality's boundary in OpenStreetMap,
@@ -131,7 +134,8 @@ To add a country:
      says.
    - `Units`: number of installations, 0 if not given.
    - `AsOf`: the day the figures are for.
-   Leave out a row without a figure. Never write 0 for unknown.
+   Leave out a row without a figure, also one the publisher withholds.
+   Never write 0 for unknown.
 3. Add the fetcher to `MunicipalCapacityFetchers` in
    `sources/municipal_capacity.go`, under the country's code.
 4. In the country file, set `municipal_capacity` to the fetcher's name and
