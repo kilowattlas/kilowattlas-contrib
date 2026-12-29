@@ -36,7 +36,9 @@ sign.
 ## Let your AI agent do it
 
 1. Fork this repository (the "Fork" button at the top) and open your fork in
-   an AI coding agent: Claude Code, Cursor, Copilot, Codex or another.
+   an AI coding agent: Claude Code, Cursor, Copilot, Codex or another. The
+   fork is your own copy: only maintainers can write here, so a pull request
+   comes from a copy.
 2. Paste this:
 
    ```text
