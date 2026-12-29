@@ -7,10 +7,9 @@ This repository is its open part: the facts about each country, and the code
 that fetches public data. Add what you know about your country, and the map
 names you where it shows that country.
 
-[![The Kilowattlas map](docs/img/map.png)](https://kilowattlas.com)
+### [Status per country: see the map of what is missing →](https://kilowattlas.github.io/kilowattlas-contrib/)
 
-**[Status per country](https://kilowattlas.github.io/kilowattlas-contrib/)**:
-what each country has, and the next thing it needs.
+[![The Kilowattlas map](docs/img/map.png)](https://kilowattlas.com)
 
 ## Three ways to help
 
@@ -48,6 +47,7 @@ sign.
 | `countries/<code>.yaml` | One file per country: bidding zones, sources, licences, contributors |
 | `sources/` | Go fetchers, standard library only |
 | [COVERAGE.md](COVERAGE.md) | What each country has. Generated |
+| [Status page](https://kilowattlas.github.io/kilowattlas-contrib/) | The same per country, as a map and a table with each country's next step |
 | `tools/build.py` | Checks the country files, writes COVERAGE.md and the status page |
 
 ## Credit

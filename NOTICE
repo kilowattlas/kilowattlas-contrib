@@ -11,3 +11,12 @@ apps, which belongs to Kilowattlas and is protected.
 Facts and data taken from other publishers keep their publishers' terms.
 Each country file names them under `sources`, and each fetcher names its
 publisher in its first comment.
+
+The screenshot in docs/img/ shows the Kilowattlas website and is not under
+the licence.
+
+From others:
+- tools/europe_map.json: country outlines from Natural Earth, public domain
+  (https://www.naturalearthdata.com).
+- tools/site/lexend-latin-wght-normal.woff2: the Lexend font, SIL Open Font
+  License 1.1 (tools/site/Lexend-OFL.txt).

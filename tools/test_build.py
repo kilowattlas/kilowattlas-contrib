@@ -63,8 +63,25 @@ class SiteTest(unittest.TestCase):
         self.assertNotIn("Ger<many", page)
         self.assertIn("countries/de.yaml", page)
         self.assertIn("https://github.com/octo-cat", page)
-        self.assertIn("0/5", page)
-        self.assertIn("1/5", page)
+        self.assertIn("0 / 5", page)
+        self.assertIn("1 / 5", page)
+
+    def test_every_link_of_the_status_page_into_the_repository_is_a_file(self):
+        import re
+        head, countries = reg.load()
+        shapes = reg.europe_map()
+        page = reg.render_site(countries, head["home"], shapes)
+        paths = re.findall(re.escape(reg.REPO_URL) + r"/(?:blob|edit)/main/([^\"#]+)", page)
+        self.assertGreater(len(paths), len(countries))
+        for path in paths:
+            self.assertTrue(os.path.isfile(os.path.join(reg.REPO, path)), path)
+        for code in countries:
+            row = page[page.index(f'<tr id="{code.lower()}">'):]
+            row = row[:row.index("</tr>")]
+            self.assertIn(f"/main/countries/{code.lower()}.yaml", row)
+            self.assertEqual(len(set(re.findall(r"countries/(..)\.yaml", row))), 1, code)
+            self.assertIn(f'href="#{code.lower()}"', page)
+            self.assertIn(code, shapes["countries"])
 
     def test_the_next_step_is_the_first_thing_missing(self):
         zone = {"code": "X", "eic": "10Y", "sync_area": "nordic"}
