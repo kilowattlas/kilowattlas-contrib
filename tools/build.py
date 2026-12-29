@@ -243,12 +243,9 @@ def next_step(c, s):
 
 SITE_STYLE = """
 @font-face{font-family:Lexend;src:url(lexend-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{color-scheme:light;--bg:linear-gradient(135deg,#e0f2fe 0%,#f0f9ff 50%,#dbeafe 100%);--card:rgba(255,255,255,.78);--line:rgba(147,197,253,.5);
---fg:#0c4a6e;--fg2:#075985;--dim:#55677a;--accent:#0284c7;--accent2:#0369a1;--on:#fff;--row:rgba(224,242,254,.7);--shadow:0 8px 32px rgba(12,74,110,.10);
---sea:#cfe6f7;--land:#eef4f9;--edge:#8fb3cf;--l0:#fff;--l1:#c9f2d9;--l2:#86dfae;--l3:#3fc486;--l4:#0d9a61;--l5:#06603f;--yes:#0d9a61}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:linear-gradient(135deg,#0a1628 0%,#050d1a 50%,#0d1b2a 100%);--card:rgba(26,41,66,.85);--line:rgba(59,130,246,.3);
---fg:#f0f9ff;--fg2:#93c5fd;--dim:#9fb0c3;--accent:#3b82f6;--accent2:#60a5fa;--on:#fff;--row:rgba(59,130,246,.14);--shadow:0 8px 32px rgba(0,0,0,.4);
---sea:#0b1a2e;--land:#13233a;--edge:#3b5878;--l0:#2c4466;--l1:#14532d;--l2:#15803d;--l3:#22a455;--l4:#4ade80;--l5:#bbf7d0;--yes:#4ade80}}
+:root{color-scheme:light;--bg:linear-gradient(135deg,#e0f2fe 0%,#f0f9ff 50%,#dbeafe 100%);--card:rgba(255,255,255,.82);--line:rgba(147,197,253,.5);
+--fg:#0c4a6e;--fg2:#075985;--dim:#55677a;--accent:#0284c7;--on:#fff;--row:rgba(224,242,254,.7);--shadow:0 8px 32px rgba(12,74,110,.10);
+--sea:#e3f1fb;--land:#d3d8de;--edge:#fff;--l0:#e5534b;--l1:#f08a3c;--l2:#f5c542;--l3:#c9d64a;--l4:#7fc45a;--l5:#2f9e55;--yes:#2f9e55}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;min-height:100vh;background:var(--bg) fixed;color:var(--fg);font:15px/1.55 Lexend,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -258,7 +255,12 @@ a:focus-visible,.btn:focus-visible{outline:3px solid var(--accent);outline-offse
 .top{max-width:1180px;margin:0 auto;padding:18px 20px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{font-weight:700;font-size:18px;color:var(--fg)}
 .brand span{font-weight:400;color:var(--dim)}
-.top nav a{margin-left:18px;font-weight:500}
+.top nav{display:flex;align-items:center;gap:10px}
+.top nav a{font-weight:500}
+.btn.gh{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+.gh svg{width:18px;height:18px;fill:currentColor}
+.btn.dark{background:#0c4a6e;border-color:#0c4a6e;color:#fff}
+.top .btn{margin:0;padding:8px 14px}
 main{max-width:1180px;margin:0 auto;padding:20px 20px 64px}
 h1{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:14px 0 8px}
 h2{font-size:17px;margin:0 0 12px}
@@ -268,16 +270,19 @@ p{margin:0 0 14px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on)}
 .btn:hover{text-decoration:none;border-color:var(--accent)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px}
-.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:18px;margin-top:20px}
+.map{margin-top:18px}
+details.card{margin-top:18px}
+summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details[open] summary{margin-bottom:14px}
 .map svg{display:block;width:100%;height:auto;border-radius:12px;background:var(--sea)}
-.map .nb{fill:var(--land);stroke:var(--edge);stroke-width:.4;stroke-opacity:.5}
-.map a path,.map a circle{stroke:var(--edge);stroke-width:.7;stroke-linejoin:round;transition:stroke-width .12s}
+.map .nb{fill:var(--land);stroke:var(--edge);stroke-width:.5}
+.map a path,.map a circle{stroke:var(--edge);stroke-width:.8;stroke-linejoin:round;transition:stroke-width .12s}
 .map a:hover path,.map a:hover circle,.map a:focus path,.map a:focus circle{stroke:var(--fg);stroke-width:1.8}
 .map a:focus{outline:none}
 .l0{fill:var(--l0)}.l1{fill:var(--l1)}.l2{fill:var(--l2)}.l3{fill:var(--l3)}.l4{fill:var(--l4)}.l5{fill:var(--l5)}
 .key{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:12px 0 0;padding:0;list-style:none;color:var(--dim);font-size:13px}
-.key i,.dot{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid var(--edge);vertical-align:-2px;margin-right:5px}
-i.l0{background:var(--l0)}i.l1{background:var(--l1)}i.l2{background:var(--l2)}i.l3{background:var(--l3)}i.l4{background:var(--l4)}i.l5{background:var(--l5)}
+.key i,.dot{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid rgba(12,74,110,.25);vertical-align:-2px;margin-right:5px}
+i.nb{background:var(--land)}i.l0{background:var(--l0)}i.l1{background:var(--l1)}i.l2{background:var(--l2)}i.l3{background:var(--l3)}i.l4{background:var(--l4)}i.l5{background:var(--l5)}
 .steps{list-style:none;margin:0;padding:0;counter-reset:s}
 .steps li{counter-increment:s;padding:10px 0;border-top:1px solid var(--line)}
 .steps li:first-child{border-top:0;padding-top:0}
@@ -306,17 +311,15 @@ tr{scroll-margin-top:12px}
 .act a{display:inline-block;margin-right:12px;font-size:13px;font-weight:500;white-space:nowrap}
 .who{font-size:13px}
 footer{margin-top:22px;color:var(--dim);font-size:13px}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}
 @media(max-width:760px){
 .top nav a:first-child{display:none}
+h1{margin-top:8px}
 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 table,tbody,tr,td{display:block}
 .table{padding:0;background:none;border:0;box-shadow:none}
 tr{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 td{padding:0;border:0}
 td.n{flex:1}
-td.c{flex:1 0 100%;text-align:left;display:flex;justify-content:space-between;font-size:13px;color:var(--dim);border-top:1px solid var(--line);padding-top:6px}
-td.c::before{content:attr(data-h)}
 td.t,td.w{flex:1 0 100%}
 td.t{border-top:1px solid var(--line);padding-top:8px}
 tr:target{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
@@ -360,7 +363,8 @@ def levels_of(countries, home=None):
     return {code: sum(steps(c, home).values()) for code, c in countries.items()}
 
 
-STATUS_COLOURS = ["#ffffff", "#c9f2d9", "#86dfae", "#3fc486", "#0d9a61", "#06603f"]
+STATUS_COLOURS = ["#e5534b", "#f08a3c", "#f5c542", "#c9d64a", "#7fc45a", "#2f9e55"]
+OUTSIDE_COLOUR = "#d3d8de"
 
 
 def render_status_svg(shapes, levels):
@@ -370,9 +374,9 @@ def render_status_svg(shapes, levels):
            "<title>Kilowattlas: level per country</title>",
            f'<rect width="{w}" height="{h + 44}" rx="14" fill="#f0f9ff"/>',
            f'<clipPath id="f"><rect width="{w}" height="{h}" rx="14"/></clipPath>',
-           f'<g clip-path="url(#f)"><rect width="{w}" height="{h}" fill="#cfe6f7"/>',
-           f'<path d="{shapes["neighbours"]}" fill="#eef4f9" stroke="#8fb3cf" stroke-width=".4" stroke-opacity=".5"/>',
-           '<g stroke="#8fb3cf" stroke-width=".7" stroke-linejoin="round">']
+           f'<g clip-path="url(#f)"><rect width="{w}" height="{h}" fill="#e3f1fb"/>',
+           f'<path d="{shapes["neighbours"]}" fill="{OUTSIDE_COLOUR}" stroke="#fff" stroke-width=".5"/>',
+           '<g stroke="#fff" stroke-width=".8" stroke-linejoin="round">']
     dots = []
     for code in sorted(levels):
         shape = shapes["countries"].get(code)
@@ -383,12 +387,14 @@ def render_status_svg(shapes, levels):
             out.append(f'<path d="{shape["d"]}" fill="{fill}"/>')
         if "dot" in shape:
             dots.append(f'<circle cx="{shape["dot"][0]}" cy="{shape["dot"][1]}" r="5" fill="{fill}"/>')
-    out += dots + ["</g></g>", f'<g font-size="17" fill="#0c4a6e"><text x="18" y="{h + 28}">Steps done, of {len(STEPS)}:</text>']
+    out += dots + ["</g></g>", f'<g font-size="17" fill="#0c4a6e"><text x="18" y="{h + 28}">Level:</text>']
     for i, fill in enumerate(STATUS_COLOURS):
-        x = 180 + i * 58
-        out.append(f'<rect x="{x}" y="{h + 14}" width="18" height="18" rx="4" fill="{fill}" stroke="#8fb3cf"/>'
+        x = 84 + i * 52
+        out.append(f'<rect x="{x}" y="{h + 14}" width="18" height="18" rx="4" fill="{fill}"/>'
                    f'<text x="{x + 25}" y="{h + 28}">{i}</text>')
-    out.append(f'<text x="{w - 18}" y="{h + 28}" text-anchor="end" fill="#55677a">kilowattlas.github.io/kilowattlas-contrib</text></g></svg>')
+    x = 84 + len(STATUS_COLOURS) * 52 + 16
+    out.append(f'<rect x="{x}" y="{h + 14}" width="18" height="18" rx="4" fill="{OUTSIDE_COLOUR}"/>'
+               f'<text x="{x + 25}" y="{h + 28}">Outside Europe: coming soon</text></g></svg>')
     return "\n".join(out) + "\n"
 
 
@@ -407,8 +413,7 @@ def render_site(countries, home=None, shapes=None):
     body = []
     for neg, name, code, c, s in sorted(rows, key=lambda r: r[:3]):
         level, file = -neg, f"countries/{code.lower()}.yaml"
-        cells = "".join(f'<td class="c" data-h="{e(h)}"><span class="{"yes" if s[k] else "no"}">{"✓" if s[k] else "–"}</span></td>'
-                        for k, h, _ in STEPS)
+        has = ", ".join(h for k, h, _ in STEPS if s[k]) or "none of the steps yet"
         step = next_step(c, s)
         todo = (f'<span class="next">{e(step[0])}</span><span class="act">'
                 f'<a href="{REPO_URL}/edit/main/{file}">Edit {code.lower()}.yaml</a>'
@@ -417,15 +422,19 @@ def render_site(countries, home=None, shapes=None):
         who = ", ".join(f'<a href="https://github.com/{e(u)}">@{e(u)}</a>' for u in c.get("contributors") or [])
         body.append(
             f'<tr id="{code.lower()}"><td class="n"><span class="name">{e(name)}</span><span class="code">{code}</span></td>'
-            f'<td class="lvl"><i class="dot l{level}"></i>{level} / {n}</td>'
-            f'{cells}<td class="t">{todo}</td><td class="w who">{who}</td></tr>')
-    heads = "".join(f'<th class="c">{e(h)}</th>' for _, h, _ in STEPS)
+            f'<td class="lvl" title="Has: {e(has)}"><i class="dot l{level}"></i>{level} / {n}</td>'
+            f'<td class="t">{todo}</td><td class="w who">{who}</td></tr>')
+    icon = ('<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 '
+            '0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 '
+            '1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 '
+            '7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 '
+            '0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>')
     ladder = "".join(
         f'<li><b><span>{e(h)}</span><span>{count[k]} / {len(countries)}</span></b><small>{e(d)}</small>'
         f'<div class="bar"><i style="width:{count[k] * 100 / len(countries):.0f}%"></i></div></li>' for k, h, d in STEPS)
-    key = "".join(f'<li><i class="l{i}"></i>{i}</li>' for i in range(n + 1))
-    card = (f'<section class="card map"><h2>Level per country</h2>{render_map(shapes, levels, names)}'
-            f'<ul class="key"><li>Steps done:</li>{key}<li>Click a country to see its row.</li></ul></section>') if shapes else ""
+    key = "".join(f'<li><i class="l{i}"></i>{i}</li>' for i in range(n + 1)) + '<li><i class="nb"></i>Outside Europe: coming soon</li>'
+    card = (f'<section class="card map">{render_map(shapes, levels, names)}'
+            f'<ul class="key"><li>Level:</li>{key}</ul></section>') if shapes else ""
     return f"""<!DOCTYPE html>
 <!-- {WRITTEN} -->
 <html lang="en">
@@ -437,21 +446,20 @@ def render_site(countries, home=None, shapes=None):
 <style>{SITE_STYLE}</style>
 </head>
 <body>
-<header class="top"><a class="brand" href="https://kilowattlas.com">Kilowattlas <span>open data</span></a>
-<nav><a href="https://kilowattlas.com">The live map</a><a href="{REPO_URL}">GitHub</a></nav></header>
+<header class="top"><a class="brand" href="https://app.kilowattlas.com" target="_blank" rel="noopener">Kilowattlas <span>open data</span></a>
+<nav><a class="btn" href="https://app.kilowattlas.com" target="_blank" rel="noopener">The live map</a><a class="btn dark gh" href="{REPO_URL}" target="_blank" rel="noopener">{icon}GitHub</a></nav></header>
 <main>
 <h1>Status per country</h1>
-<p class="lead">Kilowattlas is a live map of Europe's electricity. Here is what it has for each of
-{len(countries)} countries, and the next thing each one needs. Know a source for your country? Add it.</p>
-<p><a class="btn primary" href="{REPO_URL}/issues/new?template=data-source.yml">Suggest a data source</a><a class="btn" href="{REPO_URL}#three-ways-to-help">Three ways to help</a></p>
-<div class="grid">
+<p class="lead">What Kilowattlas has for each country in Europe, and what it needs next.</p>
+<p><a class="btn primary gh" href="{REPO_URL}#three-ways-to-help">{icon}Help on GitHub</a><a class="btn" href="{REPO_URL}/issues/new?template=data-source.yml">Suggest a data source</a></p>
 {card}
-<section class="card"><h2>The five steps</h2><ol class="steps">{ladder}</ol>
-<p class="note">A country's level is the number of steps it has. Every country's power plants are on the map already, from OpenStreetMap.</p></section>
-</div>
+<details class="card"><summary>Read more: what the levels mean</summary>
+<ol class="steps">{ladder}</ol>
+<p class="note">A country's level is the number of steps it has. Every country's power plants are on the map already, from OpenStreetMap.
+The full table is in <a href="{REPO_URL}/blob/main/COVERAGE.md">COVERAGE.md</a>.</p></details>
 <section class="card table">
 <table>
-<thead><tr><th>Country</th><th>Level</th>{heads}<th>Next step</th><th>Contributors</th></tr></thead>
+<thead><tr><th>Country</th><th>Level</th><th>Next step</th><th>Contributors</th></tr></thead>
 <tbody>
 {chr(10).join(body)}
 </tbody>

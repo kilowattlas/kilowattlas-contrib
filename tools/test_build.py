@@ -92,6 +92,15 @@ class SiteTest(unittest.TestCase):
         for level in set(levels.values()):
             self.assertIn(f'fill="{reg.STATUS_COLOURS[level]}"/>', picture)
 
+    def test_the_links_at_the_top_open_the_app_and_the_repository_in_a_new_tab(self):
+        head, countries = reg.load()
+        page = reg.render_site(countries, head["home"])
+        top = page[page.index("<header"):page.index("</header>")]
+        self.assertEqual(top.count('target="_blank" rel="noopener"'), top.count("<a "))
+        self.assertIn('href="https://app.kilowattlas.com"', top)
+        self.assertIn(f'href="{reg.REPO_URL}"', top)
+        self.assertNotIn("prefers-color-scheme", page)
+
     def test_the_next_step_is_the_first_thing_missing(self):
         zone = {"code": "X", "eic": "10Y", "sync_area": "nordic"}
         none = {k: False for k, _, _ in reg.STEPS}
