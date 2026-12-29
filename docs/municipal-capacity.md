@@ -21,8 +21,9 @@ To add a country:
    - `Municipality`: the country's official municipality code, as text. It
      must be the code on the municipality's boundary in OpenStreetMap,
      which is how the map finds the area: the `ref` tag, or the country's
-     own tag where it has one (`ref:gemeentecode` in the Netherlands; say
-     which in the pull request). Say in the pull request how many
+     own tag where it has one (`ref:gemeentecode` in the Netherlands,
+     `de:amtlicher_gemeindeschluessel` in Germany; say which in the pull
+     request). Say in the pull request how many
      codes you matched.
    - `Kind`: `"solar"`.
    - `MW`: as the publisher counts it. Say in the file's first comment
@@ -42,5 +43,7 @@ To add a country:
    [country-file.md](country-file.md) as well.
 
 A dataset that is a file to download (CSV, Excel) and has no API works the
-same way: the fetcher downloads and reads the file. If it cannot be read with
+same way: the fetcher downloads and reads the file. So does a register of
+single installations with no table per municipality: the fetcher sums it
+(`mastr_capacity.go` reads Germany's register out of its daily archive). If it cannot be read with
 Go's standard library, open an issue.

@@ -4,11 +4,17 @@ name: Germany
 zones:
   - code: DE_LU
 
+municipal_capacity: mastr
+
 sources:
   zones:
     name: null
     url: null
     licence: null
+  municipal_capacity:
+    name: "Bundesnetzagentur: Marktstammdatenregister"
+    url: https://www.marktstammdatenregister.de/MaStR/Datendownload
+    licence: "dl-de/by-2-0"
   plants:
     name: "OpenStreetMap contributors"
     url: https://www.openstreetmap.org/copyright

@@ -14,6 +14,7 @@ the answer.
 | `energimyndigheten_capacity.go` | Energimyndigheten, statistics database | Sweden's solar capacity per municipality | No |
 | `elhub_capacity.go` | Elhub, Energy Data API | Norway's solar capacity per municipality | No |
 | `cbs_capacity.go` | Statistics Netherlands (CBS), StatLine | The Netherlands' solar capacity per municipality | No |
+| `mastr_capacity.go` | Bundesnetzagentur, Marktstammdatenregister | Germany's solar capacity per municipality | No |
 | `ecb.go` | European Central Bank | Euro reference rates | No |
 | `openmeteo.go` | Open-Meteo | Wind forecast | No |
 

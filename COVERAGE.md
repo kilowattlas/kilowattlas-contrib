@@ -14,7 +14,7 @@ What each country has. The same table with each country's next step: [status pag
 | Switzerland (CH) | 0 | – | – | – | – | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
 | Cyprus (CY) | 0 | – | – | – | – | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
 | Czechia (CZ) | 0 | – | – | – | – | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
-| Germany (DE) | 0 | – | – | – | – | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
+| Germany (DE) | 1 | – | – | – | yes | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
 | Denmark (DK) | 4 | yes | yes | yes | yes | – | Find measured output per plant, free to show ([how](docs/country-file.md)) |
 | Estonia (EE) | 1 | yes | – | – | – | – | Find a national real-time source ([how](docs/fetchers.md)) |
 | Spain (ES) | 0 | – | – | – | – | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
@@ -52,4 +52,4 @@ What each country has. The same table with each country's next step: [status pag
 | Vatican City (VA) | 0 | – | – | – | – | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
 | Kosovo (XK) | 0 | – | – | – | – | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
 
-46 countries: 7 with production per zone, 2 with a real-time source, 2 with a national plant register, 0 with measured output per plant, 4 with capacity per municipality.
+46 countries: 7 with production per zone, 2 with a real-time source, 2 with a national plant register, 0 with measured output per plant, 5 with capacity per municipality.
