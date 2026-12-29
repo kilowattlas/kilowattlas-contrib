@@ -22,9 +22,9 @@ To add a country:
      must be the code on the municipality's boundary in OpenStreetMap,
      which is how the map finds the area: the `ref` tag, or the country's
      own tag where it has one (`ref:gemeentecode` in the Netherlands,
-     `de:amtlicher_gemeindeschluessel` in Germany, `ref:INS` in Belgium; say which in the pull
-     request). Say in the pull request how many
-     codes you matched.
+     `de:amtlicher_gemeindeschluessel` in Germany, `ref:INS` in Belgium,
+     `ref:INSEE` in France; say which in the pull request). Say in the
+     pull request how many codes you matched.
    - `Kind`: `"solar"`.
    - `MW`: as the publisher counts it. Say in the file's first comment
      whether it is panel (DC) or inverter (AC) capacity, if the publisher
