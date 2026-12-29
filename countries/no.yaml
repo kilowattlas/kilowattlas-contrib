@@ -32,12 +32,17 @@ unit_data:
   outage_zones: [NO1, NO2, NO3, NO4, NO5]
 
 realtime: null
+municipal_capacity: elhub
 
 sources:
   zones:
     name: "ENTSO-E, list of EIC area codes"
     url: null
     licence: null
+  municipal_capacity:
+    name: "Elhub, Energy Data API: installed capacity per municipality"
+    url: https://api.elhub.no/energy-data-api
+    licence: "CC BY 4.0"
   plant_register:
     name: "NVE (hydro and wind)"
     url: https://api.nve.no/doc/

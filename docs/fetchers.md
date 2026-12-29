@@ -12,6 +12,7 @@ the answer.
 | `energinet_fuels.go` | Energinet, Energi Data Service | Denmark's thermal generation per fuel, by the hour | No |
 | `energinet_capacity.go` | Energinet, Energi Data Service | Denmark's solar capacity per municipality | No |
 | `energimyndigheten_capacity.go` | Energimyndigheten, statistics database | Sweden's solar capacity per municipality | No |
+| `elhub_capacity.go` | Elhub, Energy Data API | Norway's solar capacity per municipality | No |
 | `ecb.go` | European Central Bank | Euro reference rates | No |
 | `openmeteo.go` | Open-Meteo | Wind forecast | No |
 
