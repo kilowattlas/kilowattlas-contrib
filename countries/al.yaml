@@ -3,11 +3,13 @@ name: Albania
 
 zones:
   - code: AL
+    eic: "10YAL-KESH-----5"
+    sync_area: continental
 
 sources:
   zones:
-    name: null
-    url: null
+    name: "ENTSO-E, list of EIC area codes"
+    url: https://transparencyplatform.zendesk.com/hc/en-us/articles/15885757676308
     licence: null
   plants:
     name: "OpenStreetMap contributors"
@@ -16,4 +18,4 @@ sources:
 
 plant_measurements: []
 
-contributors: [SmilingSweetSwede]
+contributors: [SmilingSweetSwede, fatemhnemati1999-lab]
