@@ -27,11 +27,30 @@ to see what each country has and the next thing it needs.
 | Time | You need | Do this |
 |---|---|---|
 | 5 minutes | A link | [Suggest a data source](https://github.com/kilowattlas/kilowattlas-contrib/issues/new?template=data-source.yml). You know where your country publishes electricity data: tell us. |
-| 30 minutes | A browser | Fill a gap in a country file. Open `countries/<code>.yaml`, press the pencil, change it, press "Commit changes". GitHub makes the pull request. Format: [docs/country-file.md](docs/country-file.md). |
+| 30 minutes | A browser | Fill a gap in a country file: [step by step](#in-the-browser) below. Format: [docs/country-file.md](docs/country-file.md). |
 | Longer | Go | Write a fetcher for a national source. [docs/fetchers.md](docs/fetchers.md). |
 
+You need a free [GitHub account](https://github.com/signup) for all three.
 Every pull request is checked automatically. Nothing to install, nothing to
 sign.
+
+### In the browser
+
+A good first task is a country whose next step in [COVERAGE.md](COVERAGE.md)
+is "Add the zone's EIC code and synchronous area": both are published by
+ENTSO-E. A plant register or a real-time source is harder to find.
+
+1. Open `countries/<code>.yaml` and press the pencil.
+2. GitHub says you need to fork the repository. Press "Fork this
+   repository": it makes your own copy, since only maintainers can write
+   here.
+3. Change the file and add your GitHub user name to `contributors`.
+4. Press "Commit changes", then "Propose changes", then "Create pull
+   request". Say in the pull request where you found each fact.
+
+COVERAGE.md is written by a program you cannot run in the browser. Leave it:
+a maintainer updates it, and the check's complaint that it is stale is
+expected.
 
 ## Let your AI agent do it
 
@@ -42,10 +61,9 @@ sign.
 2. Paste this:
 
    ```text
-   Read AGENTS.md. Find the first available task: in COVERAGE.md, the
-   country with the lowest level that has no open pull request. Tell me in
-   two sentences what you would add and where you would find it. Then wait
-   for my go-ahead.
+   Read AGENTS.md. Find the first available task in COVERAGE.md, as
+   AGENTS.md says to pick it. Tell me in two sentences what you would add
+   and where you would find it. Then wait for my go-ahead.
    ```
 
    Want your own country? Add "Take <country>." at the end.
@@ -56,7 +74,8 @@ sign.
 
 After the pull request:
 
-1. The check runs within a minute. Red cross? Paste the error to your agent.
+1. The check runs once a maintainer has approved it for a first-time
+   contributor. Red cross? Paste the error to your agent.
 2. A maintainer reads it, usually within a few days, and merges it or asks
    a question in the pull request.
 3. After the next release, kilowattlas.com names you where it shows the
@@ -76,7 +95,9 @@ After the pull request:
 ## Rules
 
 1. Every fact needs a published source. Put the URL in the file or the pull
-   request.
+   request. Best is the publisher's own page: ENTSO-E, the grid operator,
+   the regulator or the statistics office. Not Wikipedia, not a news
+   article.
 2. Never guess a licence. Unknown is `null`.
 3. One pull request per country or per source.
 

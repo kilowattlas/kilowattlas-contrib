@@ -6,7 +6,10 @@ never change a file before they say go.
 ## Pick a task
 
 1. Read [COVERAGE.md](COVERAGE.md). Take the country the person named, or
-   else the first country with the lowest level.
+   else the first country with the lowest level. For a person's first
+   contribution, prefer one whose next step is "Add the zone's EIC code and
+   synchronous area": ENTSO-E publishes both. A plant register or a
+   real-time source may not exist.
 2. Skip a country that has an open pull request
    (https://github.com/kilowattlas/kilowattlas-contrib/pulls), if you can
    see them.
