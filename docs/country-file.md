@@ -49,6 +49,5 @@ Rules:
        python -m unittest tools/test_build.py
 
    The first validates all files and rewrites COVERAGE.md and the map in
-   docs/img/status.svg. Commit what it changed.
-   If the check says a file is stale and you cannot run Python, say so
-   in the pull request and a maintainer does it.
+   docs/img/status.svg. Commit what it changed, or leave both: they are
+   written again automatically after the merge.

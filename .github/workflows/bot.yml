@@ -1,0 +1,94 @@
+# Reviews every pull request, and merges the ones that only fill in a country
+# file and whose facts are found in their sources (tools/review.py says which).
+# Then keeps COVERAGE.md and the status map on main up to date.
+#
+# pull_request_target runs this file and the tools from main, with a token
+# that may write, on a pull request from anyone. So nothing of the pull
+# request is ever checked out or run: review.py reads its one file as data.
+#
+# Setup: the secret ANTHROPIC_API_KEY (Settings > Secrets and variables >
+# Actions). Without it the bot comments but never merges.
+name: bot
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+permissions: {}
+concurrency:
+  group: bot-${{ github.event.pull_request.number || 'main' }}
+  cancel-in-progress: false
+jobs:
+  review:
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    outputs:
+      merge: ${{ steps.review.outputs.merge }}
+      head: ${{ steps.review.outputs.head }}
+    steps:
+      - uses: actions/checkout@v4 # main, not the pull request
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml anthropic
+      - id: review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          python tools/review.py --repo "$GITHUB_REPOSITORY" --pr "$PR" --out "$RUNNER_TEMP/result.json"
+          echo "merge=$(jq -r .merge "$RUNNER_TEMP/result.json")" >> "$GITHUB_OUTPUT"
+          echo "head=$(jq -r .head "$RUNNER_TEMP/result.json")" >> "$GITHUB_OUTPUT"
+          jq -r .comment "$RUNNER_TEMP/result.json" > "$RUNNER_TEMP/comment.md"
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/comment.md"
+
+  merge:
+    needs: review
+    if: needs.review.outputs.merge == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # Only the commit that was reviewed: a later push to the pull request stops the merge.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD: ${{ needs.review.outputs.head }}
+        run: gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash --match-head-commit "$HEAD"
+
+  # After a merge by the bot, and after every other push to main: write
+  # COVERAGE.md and the status map again, and publish the status page (a push
+  # by this token starts no workflow, so pages is started by hand).
+  refresh:
+    needs: merge
+    if: always() && (github.event_name == 'push' || needs.merge.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - run: python tools/build.py
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain COVERAGE.md docs/img/status.svg)" ]; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add COVERAGE.md docs/img/status.svg
+          git commit -m "COVERAGE.md and the status map, from the country files"
+          git push origin HEAD:main
+          gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main

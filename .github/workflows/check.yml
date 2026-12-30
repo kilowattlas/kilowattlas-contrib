@@ -12,8 +12,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pyyaml
-      - run: python tools/build.py --check
-      - run: python -m unittest tools/test_build.py
+      # Valid country files. COVERAGE.md may be stale: the bot writes it after the merge.
+      - run: python tools/build.py
+      - run: python -m unittest tools/test_build.py tools/test_review.py
   sources:
     runs-on: ubuntu-latest
     defaults:

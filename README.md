@@ -48,9 +48,7 @@ ENTSO-E. A plant register or a real-time source is harder to find.
 4. Press "Commit changes", then "Propose changes", then "Create pull
    request". Say in the pull request where you found each fact.
 
-COVERAGE.md is written by a program you cannot run in the browser. Leave it:
-a maintainer updates it, and the check's complaint that it is stale is
-expected.
+Leave COVERAGE.md alone: it is written again automatically after the merge.
 
 ## Let your AI agent do it
 
@@ -74,10 +72,11 @@ expected.
 
 After the pull request:
 
-1. The check runs once a maintainer has approved it for a first-time
-   contributor. Red cross? Paste the error to your agent.
-2. A maintainer reads it, usually within a few days, and merges it or asks
-   a question in the pull request.
+1. A bot reads it within minutes and comments. If you only filled in a
+   country file (EIC code, synchronous area, a source, your name) and it
+   finds each fact in the source you gave, it merges at once.
+2. Anything else a maintainer reads, usually within a few days, and merges
+   it or asks a question in the pull request.
 3. After the next release, kilowattlas.com names you where it shows the
    country, and the status page shows the new level.
 
@@ -110,6 +109,7 @@ After the pull request:
 | [COVERAGE.md](COVERAGE.md) | What each country has. Generated |
 | [Status page](https://kilowattlas.github.io/kilowattlas-contrib/) | The same per country, as a map and a table with each country's next step |
 | `tools/build.py` | Checks the country files, writes COVERAGE.md and the status page |
+| `tools/review.py` | The bot's review: what it merges by itself, and why not |
 
 ## Credit
 
