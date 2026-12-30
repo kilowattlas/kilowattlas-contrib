@@ -16,7 +16,9 @@ A pull request is merged by the bot only if all of this holds:
      author's own name in `contributors`. Everything else is a maintainer's.
   3. The registry is still valid with it (tools/build.py).
   4. Claude has opened the cited sources and found each new fact there.
-     Needs ANTHROPIC_API_KEY; without it nothing is merged automatically.
+     Needs the workflow's keyless sign-in to the Claude API (the
+     ANTHROPIC_FEDERATION_RULE_ID it sets); without it nothing is merged
+     automatically.
 
 The result is JSON: {"merge": bool, "comment": markdown, "head": sha}.
 Needs PyYAML and the gh command; step 4 also the anthropic package.
@@ -150,6 +152,8 @@ def ask_claude(path, before, after, description):
     """(approved, markdown) from Claude's reading of the sources."""
     import anthropic
 
+    # No key: the client trades the workflow's GitHub identity token
+    # (ANTHROPIC_IDENTITY_TOKEN_FILE) for a short-lived access token.
     client = anthropic.Anthropic()
     messages = [
         {
@@ -238,7 +242,7 @@ def review(repo, number):
             "EIC code, synchronous area, source or your own name:\n\n" + "\n".join(f"- {w}" for w in why),
         )
 
-    if not os.environ.get("ANTHROPIC_API_KEY"):
+    if not os.environ.get("ANTHROPIC_FEDERATION_RULE_ID"):
         return result(False, "The file is valid. The sources were not read automatically, so a maintainer reviews it.")
     try:
         ok, text = ask_claude(path, before.decode("utf-8"), after, (pr.get("body") or "")[:4000])

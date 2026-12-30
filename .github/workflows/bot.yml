@@ -6,8 +6,13 @@
 # that may write, on a pull request from anyone. So nothing of the pull
 # request is ever checked out or run: review.py reads its one file as data.
 #
-# Setup: the secret ANTHROPIC_API_KEY (Settings > Secrets and variables >
-# Actions). Without it the bot comments but never merges.
+# The Claude API is reached with no stored key: GitHub signs an identity token
+# for this job, and a federation rule in the Claude Console accepts it only
+# from this workflow on main. Setup, without which the bot comments but never
+# merges: the repository variables ANTHROPIC_FEDERATION_RULE_ID and
+# ANTHROPIC_ORGANIZATION_ID, and ANTHROPIC_WORKSPACE_ID if the rule covers
+# more than one workspace (Settings > Secrets and variables > Actions >
+# Variables). They are identifiers, not secrets.
 name: bot
 on:
   pull_request_target:
@@ -25,6 +30,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
+      id-token: write # the identity token for the Claude API
     outputs:
       merge: ${{ steps.review.outputs.merge }}
       head: ${{ steps.review.outputs.head }}
@@ -39,9 +45,28 @@ jobs:
       - id: review
         env:
           GH_TOKEN: ${{ github.token }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          RULE: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ORGANIZATION: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          WORKSPACE: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           PR: ${{ github.event.pull_request.number }}
         run: |
+          if [ -n "$RULE" ] && [ -n "$ORGANIZATION" ]; then
+            export ANTHROPIC_FEDERATION_RULE_ID="$RULE" ANTHROPIC_ORGANIZATION_ID="$ORGANIZATION"
+            export ANTHROPIC_IDENTITY_TOKEN_FILE="$RUNNER_TEMP/identity"
+            if [ -n "$WORKSPACE" ]; then export ANTHROPIC_WORKSPACE_ID="$WORKSPACE"; fi
+            # An identity token is accepted once and lasts five minutes, so the
+            # file gets a new one every minute for as long as the review runs.
+            identity() {
+              curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+                "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" \
+                | jq -er .value > "$ANTHROPIC_IDENTITY_TOKEN_FILE.new" \
+                && mv "$ANTHROPIC_IDENTITY_TOKEN_FILE.new" "$ANTHROPIC_IDENTITY_TOKEN_FILE"
+            }
+            identity
+            ( while sleep 60; do identity; done ) &
+            refresher=$!
+            trap 'kill "$refresher" 2>/dev/null || true' EXIT
+          fi
           python tools/review.py --repo "$GITHUB_REPOSITORY" --pr "$PR" --out "$RUNNER_TEMP/result.json"
           echo "merge=$(jq -r .merge "$RUNNER_TEMP/result.json")" >> "$GITHUB_OUTPUT"
           echo "head=$(jq -r .head "$RUNNER_TEMP/result.json")" >> "$GITHUB_OUTPUT"
