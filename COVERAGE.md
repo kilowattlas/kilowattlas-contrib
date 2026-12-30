@@ -6,7 +6,7 @@ What each country has. The same table with each country's next step: [status pag
 | Country | Level | Production per zone | Real time | National plant register | Capacity per municipality | Measured per plant | Next step |
 |---|---|---|---|---|---|---|---|
 | Andorra (AD) | 0 | – | – | – | – | – | Find the national plant register ([how](docs/country-file.md)) |
-| Albania (AL) | 0 | – | – | – | – | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
+| Albania (AL) | 0 | – | – | – | – | – | Find a national real-time source ([how](docs/fetchers.md)) |
 | Austria (AT) | 0 | – | – | – | – | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
 | Bosnia and Herzegovina (BA) | 0 | – | – | – | – | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
 | Belgium (BE) | 1 | – | – | – | yes | – | Add the zone's EIC code and synchronous area ([how](docs/country-file.md)) |
