@@ -14,7 +14,7 @@ names you where it shows that country.
 [![Map of Europe, each country coloured by how much Kilowattlas has for it](docs/img/status.svg)](https://kilowattlas.github.io/kilowattlas-contrib/)
 
 White countries have plants on the map and nothing else yet. Green ones have
-all five steps.
+all six steps.
 **[Open the status page](https://kilowattlas.github.io/kilowattlas-contrib/)**
 to see what each country has and the next thing it needs.
 

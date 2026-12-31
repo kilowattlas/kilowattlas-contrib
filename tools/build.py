@@ -61,6 +61,7 @@ REUSE = {"free", "owner_consent"}
 REPO_URL = "https://github.com/kilowattlas/kilowattlas-contrib"
 # The steps of the coverage table, in order: key, heading, what it means.
 STEPS = [
+    ("zones", "Zone codes", "Every bidding zone has its EIC code and synchronous area: what production per zone is fetched by."),
     ("production", "Production per zone", "Hourly production per bidding zone and kind is on the map."),
     ("realtime", "Real time", "A national source gives production within minutes."),
     ("register", "National plant register", "An official list of the country's plants is on record."),
@@ -213,6 +214,7 @@ def measured(c):
 def steps(c, home=None):
     """What the country has, column by column of the coverage table."""
     return {
+        "zones": bool(c["zones"]) and all(z.get("eic") and z.get("sync_area") for z in c["zones"]),
         "production": has_production(c, home),
         "realtime": bool(c.get("realtime")),
         "register": "plant_register" in (c.get("sources") or {}),
@@ -245,7 +247,7 @@ SITE_STYLE = """
 @font-face{font-family:Lexend;src:url(lexend-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:light;--bg:linear-gradient(135deg,#e0f2fe 0%,#f0f9ff 50%,#dbeafe 100%);--card:rgba(255,255,255,.82);--line:rgba(147,197,253,.5);
 --fg:#0c4a6e;--fg2:#075985;--dim:#55677a;--accent:#0284c7;--on:#fff;--row:rgba(224,242,254,.7);--shadow:0 8px 32px rgba(12,74,110,.10);
---sea:#e3f1fb;--land:#d3d8de;--edge:#93a9bd;--l0:#fff;--l1:#e5534b;--l2:#f08a3c;--l3:#f5c542;--l4:#9ccc4a;--l5:#2f9e55;--yes:#2f9e55}
+--sea:#e3f1fb;--land:#d3d8de;--edge:#93a9bd;--l0:#fff;--l1:#f7b9b4;--l2:#e5534b;--l3:#f08a3c;--l4:#f5c542;--l5:#9ccc4a;--l6:#2f9e55;--yes:#2f9e55}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;min-height:100vh;background:var(--bg) fixed;color:var(--fg);font:15px/1.55 Lexend,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -281,10 +283,10 @@ details[open] summary{margin-bottom:14px}
 .map a path,.map a circle{stroke:var(--edge);stroke-width:.8;stroke-linejoin:round;transition:stroke-width .12s}
 .map a:hover path,.map a:hover circle,.map a:focus path,.map a:focus circle{stroke:var(--fg);stroke-width:1.8}
 .map a:focus{outline:none}
-.l0{fill:var(--l0)}.l1{fill:var(--l1)}.l2{fill:var(--l2)}.l3{fill:var(--l3)}.l4{fill:var(--l4)}.l5{fill:var(--l5)}
+.l0{fill:var(--l0)}.l1{fill:var(--l1)}.l2{fill:var(--l2)}.l3{fill:var(--l3)}.l4{fill:var(--l4)}.l5{fill:var(--l5)}.l6{fill:var(--l6)}
 .key{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:12px 0 0;padding:0;list-style:none;color:var(--dim);font-size:13px}
 .key i,.dot{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid rgba(12,74,110,.25);vertical-align:-2px;margin-right:5px}
-i.nb{background:var(--land)}i.l0{background:var(--l0)}i.l1{background:var(--l1)}i.l2{background:var(--l2)}i.l3{background:var(--l3)}i.l4{background:var(--l4)}i.l5{background:var(--l5)}
+i.nb{background:var(--land)}i.l0{background:var(--l0)}i.l1{background:var(--l1)}i.l2{background:var(--l2)}i.l3{background:var(--l3)}i.l4{background:var(--l4)}i.l5{background:var(--l5)}i.l6{background:var(--l6)}
 .steps{list-style:none;margin:0;padding:0;counter-reset:s}
 .steps li{counter-increment:s;padding:10px 0;border-top:1px solid var(--line)}
 .steps li:first-child{border-top:0;padding-top:0}
@@ -366,7 +368,7 @@ def levels_of(countries, home=None):
     return {code: sum(steps(c, home).values()) for code, c in countries.items()}
 
 
-STATUS_COLOURS = ["#ffffff", "#e5534b", "#f08a3c", "#f5c542", "#9ccc4a", "#2f9e55"]
+STATUS_COLOURS = ["#ffffff", "#f7b9b4", "#e5534b", "#f08a3c", "#f5c542", "#9ccc4a", "#2f9e55"]
 OUTSIDE_COLOUR = "#d3d8de"
 
 
@@ -482,18 +484,18 @@ def render_coverage(countries, home=None):
             "# Coverage", "",
             "What each country has. The same table with each country's next step: "
             "[status page](https://kilowattlas.github.io/kilowattlas-contrib/).", "",
-            "| Country | Level | Production per zone | Real time | National plant register | Capacity per municipality | Measured per plant | Next step |",
-            "|---|---|---|---|---|---|---|---|"]
-    count = {"production": 0, "realtime": 0, "register": 0, "measured": 0, "municipal": 0}
+            "| Country | Level | Zone codes | Production per zone | Real time | National plant register | Capacity per municipality | Measured per plant | Next step |",
+            "|---|---|---|---|---|---|---|---|---|"]
+    count = {"zones": 0, "production": 0, "realtime": 0, "register": 0, "measured": 0, "municipal": 0}
     for code in sorted(countries):
         s = steps(countries[code], home)
         for k in count:
             count[k] += s[k]
         step = next_step(countries[code], s)
         todo = f"{step[0]} ([how]({step[1]}))" if step else "Complete"
-        rows.append(f"| {label(countries[code])} | {sum(s.values())} | {mark[s['production']]} | {mark[s['realtime']]} | "
+        rows.append(f"| {label(countries[code])} | {sum(s.values())} | {mark[s['zones']]} | {mark[s['production']]} | {mark[s['realtime']]} | "
                     f"{mark[s['register']]} | {mark[s['municipal']]} | {mark[s['measured']]} | {todo} |")
-    rows += ["", f"{len(countries)} countries: {count['production']} with production per zone, "
+    rows += ["", f"{len(countries)} countries: {count['zones']} with zone codes, {count['production']} with production per zone, "
                  f"{count['realtime']} with a real-time source, {count['register']} with a national plant register, "
                  f"{count['measured']} with measured output per plant, "
                  f"{count['municipal']} with capacity per municipality."]

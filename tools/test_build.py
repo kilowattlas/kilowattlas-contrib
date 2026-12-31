@@ -63,8 +63,8 @@ class SiteTest(unittest.TestCase):
         self.assertNotIn("Ger<many", page)
         self.assertIn("countries/de.yaml", page)
         self.assertIn("https://github.com/octo-cat", page)
-        self.assertIn("0 / 5", page)
-        self.assertIn("1 / 5", page)
+        self.assertIn("0 / 6", page)
+        self.assertIn("2 / 6", page)
 
     def test_every_link_of_the_status_page_into_the_repository_is_a_file(self):
         import re
