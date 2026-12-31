@@ -24,7 +24,7 @@ To add a country:
      own tag where it has one (`ref:gemeentecode` in the Netherlands,
      `de:amtlicher_gemeindeschluessel` in Germany, `ref:INS` in Belgium,
      `ref:INSEE` in France, `ref:lau2` in Luxembourg,
-     `swisstopo:BFS_NUMMER` in Switzerland). Say in the pull request
+     `swisstopo:BFS_NUMMER` in Switzerland, `teryt:terc` in Poland). Say in the pull request
      which tag it is and how many codes you matched.
    - `Kind`: `"solar"`.
    - `MW`: as the publisher counts it. Say in the file's first comment
@@ -50,6 +50,8 @@ single installations with no table per municipality: the fetcher sums it
 
 A source for a part of a country is welcome when the rest has none
 (`fluvius_capacity.go`: the Flemish Region of Belgium). Say so in the
-source's name in the country file. A source that names municipalities
+source's name in the country file. The same goes for a source that
+leaves out a part of the installations (`ure_capacity.go`: Poland
+without its micro-installations). A source that names municipalities
 without their codes needs the codes by name in the fetcher's file. If it cannot be read with
 Go's standard library, open an issue.

@@ -19,6 +19,7 @@ the answer.
 | `leneda_capacity.go` | Leneda (Creos), data.public.lu | Luxembourg's solar capacity per commune | No |
 | `mastr_capacity.go` | Bundesnetzagentur, Marktstammdatenregister | Germany's solar capacity per municipality | No |
 | `odre_capacity.go` | Open Data Réseaux Énergies, national register | France's solar capacity per commune | No |
+| `ure_capacity.go` | Urząd Regulacji Energetyki (URE), Mapa OZE | Poland's solar capacity per gmina, without micro-installations | No |
 | `ecb.go` | European Central Bank | Euro reference rates | No |
 | `openmeteo.go` | Open-Meteo | Wind forecast | No |
 

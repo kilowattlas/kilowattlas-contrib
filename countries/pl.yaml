@@ -5,11 +5,17 @@ municipality_level: 7
 zones:
   - code: PL
 
+municipal_capacity: ure
+
 sources:
   zones:
     name: null
     url: null
     licence: null
+  municipal_capacity:
+    name: "Urząd Regulacji Energetyki (URE): installations of renewable energy (Mapa OZE), without micro-installations"
+    url: https://www.ure.gov.pl/pl/oze/potencjal-krajowy-oze/8108,Instalacje-odnawialnych-zrodel-energii.html
+    licence: "URE's terms of re-use of public sector information (attribution, with the day of retrieval)"
   plants:
     name: "OpenStreetMap contributors"
     url: https://www.openstreetmap.org/copyright

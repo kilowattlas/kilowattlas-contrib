@@ -20,7 +20,7 @@ type MunicipalCapacity struct {
 	// country's own tag where it has one (the Netherlands: ref:gemeentecode,
 	// Germany: de:amtlicher_gemeindeschluessel, Belgium: ref:INS,
 	// France: ref:INSEE, Luxembourg: ref:lau2,
-	// Switzerland: swisstopo:BFS_NUMMER).
+	// Switzerland: swisstopo:BFS_NUMMER, Poland: teryt:terc).
 	Municipality string
 	// Kind is the kind of source: "solar".
 	Kind string
@@ -51,5 +51,6 @@ var MunicipalCapacityFetchers = map[string]MunicipalCapacityFetcher{
 	"LU": {Name: "leneda", Fetch: func() ([]MunicipalCapacity, error) { return NewLenedaCapacityClient().Fetch() }},
 	"NL": {Name: "cbs", Fetch: func() ([]MunicipalCapacity, error) { return NewCBSCapacityClient().Fetch() }},
 	"NO": {Name: "elhub", Fetch: func() ([]MunicipalCapacity, error) { return NewElhubCapacityClient().Fetch() }},
+	"PL": {Name: "ure", Fetch: func() ([]MunicipalCapacity, error) { return NewURECapacityClient().Fetch() }},
 	"SE": {Name: "energimyndigheten", Fetch: func() ([]MunicipalCapacity, error) { return NewEnergimyndighetenCapacityClient().Fetch() }},
 }
