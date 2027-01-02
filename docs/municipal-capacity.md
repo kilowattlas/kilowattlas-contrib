@@ -69,3 +69,8 @@ fetcher is merged. To write the files yourself:
 
 A file is left as it was when its publisher does not answer or answers with
 fewer than half the rows.
+
+A program that wants the figures reads the files and leaves the publishers
+alone: `NewMunicipalSnapshotClient().Fetch("DK")` in `sources/`, or the
+CSV itself from
+`https://raw.githubusercontent.com/kilowattlas/kilowattlas-contrib/main/data/municipal_capacity/dk.csv`.

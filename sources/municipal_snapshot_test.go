@@ -2,6 +2,8 @@ package sources
 
 import (
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -98,5 +100,70 @@ func TestSnapshotMunicipalCapacity(t *testing.T) {
 	got = SnapshotMunicipalCapacity(dir, fetchers, []string{"CC", "ZZ"})
 	if len(got) != 2 || got[0].Err != nil || got[1].Err == nil {
 		t.Errorf("only: %+v", got)
+	}
+}
+
+// A file is read back as it was written, over HTTP; a country without a file
+// is told apart from a server that fails.
+func TestMunicipalSnapshotClient(t *testing.T) {
+	day := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
+	written := []MunicipalCapacity{
+		{Country: "DK", Municipality: "101", Kind: "solar", MW: 61, AsOf: day},
+		{Country: "DK", Municipality: "751", Kind: "solar", MW: 98.123, Units: 4100, AsOf: day},
+	}
+	text, _ := MunicipalCapacityCSV("DK", written)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/data/dk.csv":
+			w.Write(text)
+		case "/data/se.csv": // another country's rows under the name
+			w.Write(text)
+		case "/data/no.csv":
+			w.Write([]byte("country,municipality,kind,mw,units,as_of\nNO,0301,solar,many,,2026-11-01\n"))
+		case "/data/fi.csv":
+			http.Error(w, "down", http.StatusBadGateway)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	c := NewMunicipalSnapshotClient()
+	c.BaseURL = srv.URL + "/data/"
+	got, err := c.Fetch("DK")
+	if err != nil || len(got) != 2 || got[0] != written[0] || got[1] != written[1] {
+		t.Errorf("got %+v, %v", got, err)
+	}
+	if _, err := c.Fetch("PL"); !errors.Is(err, ErrNoMunicipalSnapshot) {
+		t.Errorf("a country without a file: %v", err)
+	}
+	for _, code := range []string{"SE", "NO", "FI"} {
+		if _, err := c.Fetch(code); err == nil || errors.Is(err, ErrNoMunicipalSnapshot) {
+			t.Errorf("%s: %v", code, err)
+		}
+	}
+	if _, err := ParseMunicipalCapacityCSV([]byte("municipality,mw\n101,61\n")); err == nil {
+		t.Error("a file with other columns must be an error")
+	}
+}
+
+// The committed files are read whole: what the workflow writes, a reader gets.
+func TestTheCommittedSnapshotIsReadable(t *testing.T) {
+	files, _ := filepath.Glob("../data/municipal_capacity/*.csv")
+	if len(files) == 0 {
+		t.Skip("no snapshot files")
+	}
+	for _, path := range files {
+		body, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rows, err := ParseMunicipalCapacityCSV(body)
+		if err != nil || len(rows) == 0 {
+			t.Errorf("%s: %d rows, %v", path, len(rows), err)
+			continue
+		}
+		if want := strings.ToUpper(strings.TrimSuffix(filepath.Base(path), ".csv")); rows[0].Country != want {
+			t.Errorf("%s has rows of %s", path, rows[0].Country)
+		}
 	}
 }
