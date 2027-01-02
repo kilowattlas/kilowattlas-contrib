@@ -3,7 +3,8 @@
 Checks the registry (registry.yaml and one file per country in countries/)
 and writes what is made from it.
 
-    python tools/build.py           # check, and write COVERAGE.md and docs/img/status.svg
+    python tools/build.py           # check, and write COVERAGE.md, docs/img/status.svg
+                                    # and data/municipal_capacity/README.md
     python tools/build.py --check   # write nothing; fail if either is stale
     python tools/build.py --site DIR   # also write the status page, DIR/index.html
 
@@ -33,6 +34,7 @@ which goes to the frontend JSON to be credited.
 """
 
 import argparse
+import csv
 import glob
 import html
 import json
@@ -502,10 +504,65 @@ def render_coverage(countries, home=None):
     return "\n".join(rows) + "\n"
 
 
+def snapshot_of(path):
+    """(municipalities, MW, newest day) of a snapshot file, or None if there is none."""
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    return (len({r["municipality"] for r in rows}), sum(float(r["mw"]) for r in rows),
+            max((r["as_of"] for r in rows), default=""))
+
+
+def render_snapshot(countries, folder):
+    """The table of the snapshot files (data/municipal_capacity/), with each publisher and licence.
+
+    Every country with a fetcher has a row, also before its first file: the
+    snapshot workflow writes the file at its next run.
+    """
+    rows = ["<!-- Written by tools/build.py. Do not edit. -->",
+            "# Capacity per municipality: the figures", "",
+            "Each country's newest installed capacity per municipality, as its publisher gives it, "
+            "summed per municipality where the publisher lists single installations. "
+            "Written once a week by the snapshot workflow (`sources/cmd/municipal-snapshot`); "
+            "a file's history in git is the country's history.", "",
+            "**These files are not under this repository's Apache licence.** Each is its publisher's data, "
+            "under the publisher's terms: credit the publisher named here, with the day of the figures, "
+            "and say that the figures were summed per municipality.", "",
+            "| Country | File | Municipalities | MW | As of | Publisher | Licence |",
+            "|---|---|---:|---:|---|---|---|"]
+    municipalities = total = files = 0
+    for code in sorted(countries):
+        c = countries[code]
+        if not c.get("municipal_capacity"):
+            continue
+        source = c["sources"]["municipal_capacity"]
+        name = f"{code.lower()}.csv"
+        got = snapshot_of(os.path.join(folder, name))
+        publisher = f"[{source['name']}]({source['url']})"
+        if got is None:
+            rows.append(f"| {label(c)} | at the next run | | | | {publisher} | {source['licence']} |")
+            continue
+        files += 1
+        municipalities += got[0]
+        total += got[1]
+        rows.append(f"| {label(c)} | [{name}]({name}) | {got[0]} | {got[1]:.0f} | {got[2]} | {publisher} | {source['licence']} |")
+    rows += ["", f"{files} countries, {municipalities} municipalities, {total:.0f} MW.", "",
+             "Columns: `country` (two letters), `municipality` (the country's official code, "
+             "see [docs/municipal-capacity.md](../../docs/municipal-capacity.md)), `kind` (`solar`), "
+             "`mw` (as the publisher counts it: panels or inverters, the fetcher's first comment says which), "
+             "`units` (installations, empty if not published), `as_of` (the day the figures are for).", "",
+             "A country whose publisher leaves out a part says so in its publisher's name above."]
+    return "\n".join(rows) + "\n"
+
+
 def outputs(registry=REGISTRY, countries_json=None, frontend_json=None):
     """The files to write, by path."""
     head, countries = load(registry)
     out = {os.path.join(registry, "COVERAGE.md"): render_coverage(countries, head["home"])}
+    snapshot = os.path.join(registry, "data", "municipal_capacity")
+    if os.path.isdir(snapshot):
+        out[os.path.join(snapshot, "README.md")] = render_snapshot(countries, snapshot)
     shapes = europe_map()
     if shapes and os.path.isdir(os.path.join(registry, "docs", "img")):
         # The map README.md shows. Committed, so that it is the README's own

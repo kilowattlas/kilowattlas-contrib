@@ -10,7 +10,7 @@ from an official publisher, updated at least once a year.
 To add a country:
 
 1. Find the dataset and its licence. The licence must allow showing the
-   figures again, also commercially, with credit at most (CC0, CC BY, a
+   figures again and publishing them in this repository, also commercially, with credit at most (CC0, CC BY, a
    national open-government licence). Not share-alike, not non-commercial.
    Unsure? Open an issue with the link.
 2. Write `sources/<publisher>_capacity.go` in the shape of
@@ -55,3 +55,17 @@ leaves out a part of the installations (`ure_capacity.go`: Poland
 without its micro-installations). A source that names municipalities
 without their codes needs the codes by name in the fetcher's file. If it cannot be read with
 Go's standard library, open an issue.
+
+## The figures
+
+Every country's newest figures are in this repository:
+[data/municipal_capacity/](../data/municipal_capacity/README.md), one CSV
+per country, with the table of publishers and licences. A workflow asks
+every fetcher in `MunicipalCapacityFetchers` once a week and commits what
+changed, so a new country's file comes by itself at the first run after its
+fetcher is merged. To write the files yourself:
+
+    cd sources && go run ./cmd/municipal-snapshot && cd .. && python tools/build.py
+
+A file is left as it was when its publisher does not answer or answers with
+fewer than half the rows.

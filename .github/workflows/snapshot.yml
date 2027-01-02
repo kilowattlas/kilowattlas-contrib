@@ -1,0 +1,49 @@
+# Once a week: asks every publisher of capacity per municipality and writes
+# the answers to data/municipal_capacity/ (sources/municipal_snapshot.go says
+# what is kept and when a file is left alone). A country's file comes with
+# the first run after its fetcher is added to MunicipalCapacityFetchers.
+#
+# A publisher that does not answer fails the run, after the other countries'
+# files are committed: its file stays as it was until the next run.
+name: snapshot
+on:
+  schedule:
+    - cron: "17 4 * * 1" # Mondays 04:17 UTC
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: snapshot
+  cancel-in-progress: false
+jobs:
+  municipal-capacity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: sources/go.mod
+      - id: fetch
+        continue-on-error: true
+        working-directory: sources
+        run: go run ./cmd/municipal-snapshot
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - run: python tools/build.py
+      - run: |
+          if [ -z "$(git status --porcelain data/municipal_capacity)" ]; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/municipal_capacity
+          git commit -m "Capacity per municipality: the week's figures"
+          git push origin HEAD:main
+      - if: steps.fetch.outcome == 'failure'
+        run: |
+          echo "A country's file was not renewed: see the fetch step."
+          exit 1

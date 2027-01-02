@@ -260,6 +260,21 @@ class StepsTest(unittest.TestCase):
         self.assertEqual(reg.build_frontend(head, countries)["municipalCapacity"],
                          {"NO": {"name": "Energinet", "url": "https://example.org", "licence": "CC BY 4.0"}})
 
+    def test_the_snapshots_table_names_each_file_with_its_publisher_and_licence(self):
+        source = ("municipal_capacity: energinet\nsources:\n  municipal_capacity:\n"
+                  "    name: Energinet\n    url: https://example.org\n    licence: CC BY 4.0\n")
+        root = registry({"no.yaml": full("NO", source), "dk.yaml": full("DK", source), "fi.yaml": full("FI")})
+        folder = os.path.join(root, "data", "municipal_capacity")
+        os.makedirs(folder)
+        with open(os.path.join(folder, "dk.csv"), "w", encoding="utf-8") as fh:
+            fh.write("country,municipality,kind,mw,units,as_of\nDK,101,solar,61.000,,2026-11-01\nDK,751,solar,98.400,4100,2026-11-01\n")
+        text = reg.outputs(root)[os.path.join(folder, "README.md")]
+        self.assertIn("| Country DK (DK) | [dk.csv](dk.csv) | 2 | 159 | 2026-11-01 | [Energinet](https://example.org) | CC BY 4.0 |", text)
+        # A country whose fetcher is new has a row before its first file; one without a fetcher has none.
+        self.assertIn("| Country NO (NO) | at the next run |", text)
+        self.assertNotIn("Country FI", text)
+        self.assertIn("1 countries, 2 municipalities, 159 MW.", text)
+
     def test_capacity_per_municipality_stays_out_of_the_json(self):
         root = registry({"no.yaml": full("NO", "municipal_capacity: energinet\nsources:\n  municipal_capacity:\n"
                                          "    name: Energinet\n    url: https://example.org\n    licence: CC BY 4.0\n")})

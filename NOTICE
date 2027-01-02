@@ -12,6 +12,10 @@ Facts and data taken from other publishers keep their publishers' terms.
 Each country file names them under `sources`, and each fetcher names its
 publisher in its first comment.
 
+The figures in data/municipal_capacity/ are such data: each file is its
+publisher's, under the terms that data/municipal_capacity/README.md names,
+and not under the Apache licence.
+
 The Kilowattlas logo (docs/img/logo.png, tools/site/logo.png) and the
 screenshot of the Kilowattlas website in docs/img/ are not under the licence.
 

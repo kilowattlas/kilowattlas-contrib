@@ -110,10 +110,10 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -z "$(git status --porcelain COVERAGE.md docs/img/status.svg)" ]; then exit 0; fi
+          if [ -z "$(git status --porcelain COVERAGE.md docs/img/status.svg data/municipal_capacity/README.md)" ]; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add COVERAGE.md docs/img/status.svg
-          git commit -m "COVERAGE.md and the status map, from the country files"
+          git add COVERAGE.md docs/img/status.svg data/municipal_capacity/README.md
+          git commit -m "COVERAGE.md, the status map and the table of figures per municipality, from the country files"
           git push origin HEAD:main
           gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main

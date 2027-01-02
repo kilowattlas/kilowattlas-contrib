@@ -106,6 +106,7 @@ After the pull request:
 |---|---|
 | `countries/<code>.yaml` | One file per country: bidding zones, sources, licences, contributors |
 | `sources/` | Go fetchers, standard library only |
+| [data/municipal_capacity/](data/municipal_capacity/README.md) | Installed solar capacity per municipality, one CSV per country, renewed weekly. Each publisher's own licence |
 | [COVERAGE.md](COVERAGE.md) | What each country has. Generated |
 | [Status page](https://kilowattlas.github.io/kilowattlas-contrib/) | The same per country, as a map and a table with each country's next step |
 | `tools/build.py` | Checks the country files, writes COVERAGE.md and the status page |
@@ -121,5 +122,6 @@ page.
 ## Licence
 
 Apache 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). A contribution is under
-the same licence. Contributors get Kilowattlas's paid service free when
+the same licence. The figures in `data/` are their publishers' and keep
+the publishers' terms. Contributors get Kilowattlas's paid service free when
 there is one.
